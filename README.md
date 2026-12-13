@@ -61,6 +61,8 @@ git clone https://github.com/yourusername/dotfiles.git
 ln -s ~/dotfiles/.vimrc ~/.vimrc
 ln -s ~/dotfiles/.tmux.conf ~/.tmux.conf
 ln -s ~/dotfiles/.gitconfig ~/.gitconfig
+mkdir -p ~/.local/bin
+ln -s ~/dotfiles/scripts/git-merged-branch-cleanup ~/.local/bin/git-merged-branch-cleanup
 ln -s ~/dotfiles/.hyper.js ~/.hyper.js
 ln -s ~/dotfiles/.config/fish/config.fish ~/.config/fish/config.fish
 ln -s ~/dotfiles/.config/fish/conf.d/z.fish ~/.config/fish/conf.d/z.fish
@@ -72,12 +74,19 @@ ln -s ~/dotfiles/.config/glow/styles/catppuccin-latte.json ~/.config/glow/styles
 mkdir -p ~/.config/nvim
 ln -s ~/dotfiles/.config/nvim/init.lua ~/.config/nvim/init.lua
 ln -s ~/dotfiles/.config/nvim/lua ~/.config/nvim/lua
+ln -s ~/dotfiles/.config/nvim/lazy-lock.json ~/.config/nvim/lazy-lock.json
 ln -s ~/dotfiles/vscode/keybindings.json ~/.config/Code/User/keybindings.json
 mkdir -p ~/.config/herdr
 ln -s ~/dotfiles/.config/herdr/config.toml ~/.config/herdr/config.toml
 npx skills add herdrdev/herdr --skill herdr -g -a codex -a claude-code -y
 ~/dotfiles/.agents/skills/orchestrating-herdr-workers/scripts/install
 ```
+
+### マージ済みブランチの削除
+
+`git bcleanup` は、同名のマージ済み PR の先端コミットとローカルブランチの先端が一致する場合だけ、ローカルブランチを削除する。保護対象の `main`、`master`、`develop`、`staging` と、いずれかの worktree で使用中のブランチは残す。
+
+GitHub への問い合わせには `gh`、応答の検証には `jq` を使う。問い合わせや検証に失敗した時点で処理を中止する。それまでに削除したブランチは元に戻らない。
 
 ### OpenCode
 
