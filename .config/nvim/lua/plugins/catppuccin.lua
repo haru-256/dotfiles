@@ -3,11 +3,11 @@ return {
   name = "catppuccin",
   priority = 1000,
   opts = {
-    -- 落ち着いたライトテーマを使う。
-    flavour = "latte",
+    -- Catppuccin Mocha を使う。
+    flavour = "mocha",
     -- Ghostty 側の透過を活かすため、背景を透過させる。
     transparent_background = true,
-    -- 各プラグインの UI を catppuccin latte で統一する。
+    -- 各プラグインの UI を catppuccin mocha で統一する。
     integrations = {
       blink_cmp = true,
       bufferline = true,
@@ -23,7 +23,7 @@ return {
       treesitter = true,
       which_key = true,
       trouble = true,
-      -- LSP の診断表示（下線・仮想テキスト）に latte の色を適用する。
+      -- LSP の診断表示（下線・仮想テキスト）に mocha の色を適用する。
       native_lsp = {
         enabled = true,
         virtual_text = {
@@ -47,7 +47,7 @@ return {
     -- 起動時に catppuccin を色テーマとして適用する。
     vim.cmd.colorscheme("catppuccin")
 
-    local flavour = opts.flavour or "latte"
+    local flavour = opts.flavour or "mocha"
     local palette = require("catppuccin.palettes").get_palette(flavour)
 
     -- transparent_background によりフロートも透明になるため、

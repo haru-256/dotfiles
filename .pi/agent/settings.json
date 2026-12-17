@@ -5,9 +5,10 @@
     "npm:pi-subagents",
     "git:github.com/coctostan/pi-superpowers",
     "npm:pi-intercom",
-    "npm:pi-web-access"
+    "npm:pi-web-access",
+    "git:github.com/michael-denyer/pstack-claude"
   ],
-  "theme": "catppuccin-latte-vivid",
+  "theme": "catppuccin-mocha",
   "compaction": {
     "enabled": true
   },

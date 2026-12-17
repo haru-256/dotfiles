@@ -25,7 +25,7 @@ strip_ansi() {
   sed "s/${esc}\\[[0-9;]*m//g"
 }
 
-clean_output=$(cat <<'JSON' | "$SCRIPT" | strip_ansi
+clean_raw=$(cat <<'JSON' | "$SCRIPT"
 {
   "agent_state": "idle",
   "terminal_width": 120,
@@ -37,6 +37,10 @@ clean_output=$(cat <<'JSON' | "$SCRIPT" | strip_ansi
 }
 JSON
 )
+mocha_green=$(printf '\033[38;2;166;227;161m')
+assert_contains "$clean_raw" "$mocha_green"
+
+clean_output=$(printf '%s\n' "$clean_raw" | strip_ansi)
 assert_contains "$clean_output" "idle"
 assert_contains "$clean_output" "main"
 assert_contains "$clean_output" "clean"

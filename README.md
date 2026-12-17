@@ -17,6 +17,24 @@ This repository serves as a collection of configuration files that I use to pers
 
 - **Hyper Configuration**: [`.hyper.js`](command:_github.copilot.openRelativePath?%5B%7B%22scheme%22%3A%22file%22%2C%22authority%22%3A%22%22%2C%22path%22%3A%22%2FUsers%2Fharu256%2FDocuments%2Fprojects%2Fdotfiles%2F.hyper.js%22%2C%22query%22%3A%22%22%2C%22fragment%22%3A%22%22%7D%2C%22f3a5329d-980b-4209-9e7f-8f06eb22f622%22%5D "/Users/haru256/Documents/projects/dotfiles/.hyper.js")
 
+### Rex (macOS)
+
+Rex を終了し、Python 3 と UDEV Gothic 35NF を用意してリポジトリのルートで実行する。
+
+```sh
+mkdir -p ~/.config/rex
+ln -s "$PWD/.config/rex/themes" ~/.config/rex/
+ln -s "$PWD/.config/rex/init.lua" ~/.config/rex/
+./scripts/setup-rex
+```
+
+リンクの作成は初回のみ。既存の `themes` や `init.lua` がある場合はリンク先を先に確認する。
+[init.lua](.config/rex/init.lua) を変更したら `rex config reload` で反映する。
+`Ctrl+q` に続けて `|` で右に分割、`-` で下に分割、`h/j/k/l` で移動、`z` で最大化・復元する。
+
+[テーマ](.config/rex/themes)や[フォント・外観の設定](scripts/setup-rex)を変更したら、Rex を終了して `./scripts/setup-rex` を再実行する。
+同じ ID のテーマは上書きし、ほかのテーマは残す。
+
 ### Starship Prompt
 
 - **Starship Configuration**: [`.config/starship.toml`](command:_github.copilot.openRelativePath?%5B%7B%22scheme%22%3A%22file%22%2C%22authority%22%3A%22%22%2C%22path%22%3A%22%2FUsers%2Fharu256%2FDocuments%2Fprojects%2Fdotfiles%2F.config%2Fstarship.toml%22%2C%22query%22%3A%22%22%2C%22fragment%22%3A%22%22%7D%2C%22f3a5329d-980b-4209-9e7f-8f06eb22f622%22%5D "/Users/haru256/Documents/projects/dotfiles/.config/starship.toml")
@@ -24,7 +42,7 @@ This repository serves as a collection of configuration files that I use to pers
 ### Glow
 
 - **Glow Configuration**: [`.config/glow/glow.yml`](.config/glow/glow.yml)
-- **Glow Catppuccin Latte Style**: [`.config/glow/styles/catppuccin-latte.json`](.config/glow/styles/catppuccin-latte.json)
+- **Glow Catppuccin Mocha Style**: [`.config/glow/styles/catppuccin-mocha.json`](.config/glow/styles/catppuccin-mocha.json)
 
 ### Neovim
 
@@ -48,9 +66,14 @@ This repository serves as a collection of configuration files that I use to pers
 - **Herdr Orchestration Package**: [`.agents/skills/orchestrating-herdr-workers`](.agents/skills/orchestrating-herdr-workers)
 - **Herdr Worker Prompts**: [`.agents/skills/orchestrating-herdr-workers/prompts`](.agents/skills/orchestrating-herdr-workers/prompts)
 
+### Claude Code
+
+- **Claude Settings**: [`claude/settings.json`](claude/settings.json)
+- **Claude Themes**: [`claude/themes/`](claude/themes/)
+
 ## Themes and Plugins
 
-- **Catppuccin Latte Theme**: Used across Fish, Neovim, Ghostty, WezTerm, Zed, Starship, Zellij, and Herdr.
+- **Catppuccin Mocha Theme**: Used across Fish, Neovim, Ghostty, WezTerm, Zed, Starship, Zellij, Herdr, Codex, Claude Code, and Antigravity CLI statusline.
 
 ## Usage
 
@@ -70,12 +93,11 @@ ln -s ~/dotfiles/.config/direnv/direnvrc ~/.config/direnv/direnvrc
 ln -s ~/dotfiles/.config/starship.toml ~/.config/starship.toml
 mkdir -p ~/.config/glow/styles
 ln -s ~/dotfiles/.config/glow/glow.yml ~/.config/glow/glow.yml
-ln -s ~/dotfiles/.config/glow/styles/catppuccin-latte.json ~/.config/glow/styles/catppuccin-latte.json
+ln -s ~/dotfiles/.config/glow/styles/catppuccin-mocha.json ~/.config/glow/styles/catppuccin-mocha.json
 mkdir -p ~/.config/nvim
 ln -s ~/dotfiles/.config/nvim/init.lua ~/.config/nvim/init.lua
 ln -s ~/dotfiles/.config/nvim/lua ~/.config/nvim/lua
 ln -s ~/dotfiles/.config/nvim/lazy-lock.json ~/.config/nvim/lazy-lock.json
-ln -s ~/dotfiles/vscode/keybindings.json ~/.config/Code/User/keybindings.json
 mkdir -p ~/.config/herdr
 ln -s ~/dotfiles/.config/herdr/config.toml ~/.config/herdr/config.toml
 npx skills add herdrdev/herdr --skill herdr -g -a codex -a claude-code -y
@@ -88,19 +110,51 @@ npx skills add herdrdev/herdr --skill herdr -g -a codex -a claude-code -y
 
 GitHub への問い合わせには `gh`、応答の検証には `jq` を使う。問い合わせや検証に失敗した時点で処理を中止する。それまでに削除したブランチは元に戻らない。
 
-### OpenCode
+### VSCode
+
+VSCode 本体はアンインストール済みで、[`vscode/`](vscode/) は設定の保管のみを行っています。再インストールした場合は macOS の設定ディレクトリへ symlink します。
 
 ```sh
-ln -s ~/dotfiles/.config/opencode/opencode.json ~/.config/opencode/opencode.json
-ln -s ~/dotfiles/.config/opencode/tui.json      ~/.config/opencode/tui.json
-ln -s ~/dotfiles/.config/opencode/package.json  ~/.config/opencode/package.json
-ln -s ~/dotfiles/.config/opencode/bun.lock      ~/.config/opencode/bun.lock
-ln -s ~/dotfiles/.config/opencode/prompts       ~/.config/opencode/prompts
-ln -s ~/dotfiles/.config/opencode/commands      ~/.config/opencode/commands
-
-# プラグインのインストール（bun が mise で管理されている前提）
-cd ~/.config/opencode && bun install
+mkdir -p ~/Library/Application\ Support/Code/User
+ln -s ~/dotfiles/vscode/settings.json    ~/Library/Application\ Support/Code/User/settings.json
+ln -s ~/dotfiles/vscode/keybindings.json ~/Library/Application\ Support/Code/User/keybindings.json
+ln -s ~/dotfiles/vscode/mcp.json         ~/Library/Application\ Support/Code/User/mcp.json
 ```
+
+### OpenCode
+
+V2 の設定を管理します。汎用の `build` エージェントだけを使い、独自エージェントは置きません。既存の `~/.config/opencode/cli.json` が通常のファイルなら、内容を確認して別名で保存してから symlink を作ります。V1 の `tui.json` は使いません。
+
+```sh
+mkdir -p ~/.config/opencode
+ln -s ~/dotfiles/.config/opencode/opencode.json ~/.config/opencode/opencode.json
+ln -s ~/dotfiles/.config/opencode/cli.json      ~/.config/opencode/cli.json
+ln -s ~/dotfiles/.config/opencode/commands      ~/.config/opencode/commands
+ln -s ~/dotfiles/.config/opencode/i-have-adhd   ~/.config/opencode/i-have-adhd
+
+# i-have-adhd のスキル本体（~/.config/opencode/skills/ に導入）
+npx skills add ayghri/i-have-adhd --skill i-have-adhd -g -a opencode -y
+
+# cli.json で使う Herdr 連携を導入する
+herdr integration install opencode
+```
+
+`i-have-adhd` のプラグインは、OpenCode 用のスキルと `~/.agents/skills/i-have-adhd/` のどちらも読み込めます。常時適用する場合は `~/.config/opencode/.i-have-adhd-always` を作成します。Herdr は管理用に V1 互換の `tui.jsonc` も生成しますが、V2 の表示設定は `cli.json` を使います。
+
+### Codex
+
+```sh
+mkdir -p ~/.codex
+if [ -e ~/.codex/config.toml ] && [ ! -L ~/.codex/config.toml ]; then
+  mv ~/.codex/config.toml ~/.codex/config.toml.backup
+fi
+ln -sf ~/dotfiles/.codex/config.toml ~/.codex/config.toml
+ln -s ~/dotfiles/.codex/pstack-models.md ~/.codex/pstack-models.md
+```
+
+`~/.codex/config.toml` はリポジトリの [`.codex/config.toml`](.codex/config.toml) を symlink して管理します。TUI theme は Catppuccin Mocha です。Astra が subagent 待ちで 10 秒ポーリングしないよう、`wait_agent` の最短・既定タイムアウトは 120 秒です。グローバル指示は `~/.codex/AGENTS.md` から [`.agents/AGENTS.md`](.agents/AGENTS.md) を参照します。
+
+pstack のモデル設定は [`.codex/pstack-models.md`](.codex/pstack-models.md) を `~/.codex/pstack-models.md` へ symlink して管理します。役割ごとのモデルと `default effort` は [`.agents/AGENTS.md`](.agents/AGENTS.md) の Codex 用の節にも記載し、各セッションで読み込みます。Luna の推論レベルは `max` に固定し、それ以外は親セッションのレベルを引き継ぎます。SessionStart フックは設定表の `session hook` を読みます。
 
 ### Cline
 
@@ -149,10 +203,11 @@ CLINE_TEAM_NAME=my-task CLINE_THINKING=high cline-team "..."
 強い親モデルが計画・委譲し、worker が実装・調査・検証します。`implementer` は `grok-4.5[fast=false]`、`auditor` / `verifier` は `composer-2.5[fast=false]` です。通常作業では rule を付けず、必要なときだけ `@orchestrator-worker` を添付します。
 
 - Rule: [`.cursor/rules/orchestrator-worker.mdc`](.cursor/rules/orchestrator-worker.mdc)（manual only）
+- Rule: [`.cursor/rules/pstack-models.mdc`](.cursor/rules/pstack-models.mdc)（pstack の役割ごとのモデル、always apply）
 - Workers: `~/.cursor/agents/` — `implementer`, `auditor`, `verifier`（dotfiles の [`.cursor/agents/`](.cursor/agents/) から symlink）
-- Statusline: [`scripts/cursor-statusline`](scripts/cursor-statusline) — Catppuccin Latte palette
+- Statusline: [`scripts/cursor-statusline`](scripts/cursor-statusline) — Catppuccin Mocha palette
 
-Cursor CLI は terminal theme を自動検出するため、`cli-config.json` には native な `catppuccin-latte` theme 設定を持ちません。端末側を Catppuccin Latte にし、必要なら `COLORFGBG="0;15"` で light theme 検出を補助します。statusline は Catppuccin Latte の truecolor 配色を直接出力します。
+Cursor CLI は terminal theme を自動検出するため、`cli-config.json` には native な Catppuccin theme 設定を持ちません。端末側を Catppuccin Mocha にしてください。statusline は Catppuccin Mocha の truecolor 配色を直接出力します。
 
 このリポジトリでは `.cursor/` がそのまま使われます。他プロジェクトでも同じ worker と statusline を使う場合は user-level に symlink します。
 `cursor-statusline` は `jq` と `git` を使います。clone 先が `~/dotfiles` でない場合は、以下の symlink 元パスを実際のパスに置き換えてください。
@@ -163,6 +218,7 @@ ln -s ~/dotfiles/.cursor/agents/implementer.md ~/.cursor/agents/implementer.md
 ln -s ~/dotfiles/.cursor/agents/auditor.md ~/.cursor/agents/auditor.md
 ln -s ~/dotfiles/.cursor/agents/verifier.md ~/.cursor/agents/verifier.md
 ln -s ~/dotfiles/.cursor/rules/orchestrator-worker.mdc ~/.cursor/rules/orchestrator-worker.mdc
+ln -s ~/dotfiles/.cursor/rules/pstack-models.mdc ~/.cursor/rules/pstack-models.mdc
 ln -s ~/dotfiles/scripts/cursor-statusline ~/.cursor/statusline.sh
 chmod +x ~/dotfiles/scripts/cursor-statusline
 ```
@@ -204,6 +260,10 @@ chmod +x ~/dotfiles/scripts/cursor-statusline
 
 ### Antigravity CLI
 
+- Statusline: [`scripts/agy-statusline`](scripts/agy-statusline) — Catppuccin Mocha palette
+
+Antigravity CLI の TUI は `colorScheme: "dark"` のみ持ち、native な Catppuccin theme はありません。端末側を Catppuccin Mocha にしてください。statusline は Catppuccin Mocha の truecolor 配色を直接出力します。
+
 ```sh
 mkdir -p ~/.gemini/antigravity-cli
 if [ -e ~/.gemini/antigravity-cli/settings.json ] && [ ! -L ~/.gemini/antigravity-cli/settings.json ]; then
@@ -219,23 +279,17 @@ chmod +x "$(pwd)/scripts/agy-statusline"
 ### Claude Code
 
 ```sh
-ln -s ~/dotfiles/scripts/claude-statusline ~/.claude/statusline.sh
+mkdir -p ~/.claude/themes
+if [ -e ~/.claude/settings.json ] && [ ! -L ~/.claude/settings.json ]; then
+  mv ~/.claude/settings.json ~/.claude/settings.json.backup
+fi
+ln -sf ~/dotfiles/claude/settings.json ~/.claude/settings.json
+ln -sf ~/dotfiles/claude/themes/catppuccin-mocha.json ~/.claude/themes/catppuccin-mocha.json
+ln -sf ~/dotfiles/scripts/claude-statusline ~/.claude/statusline.sh
 chmod +x ~/dotfiles/scripts/claude-statusline
 ```
 
-`~/.claude/settings.json` はテーマや `hooks` など個人設定を含むため、ファイル全体は dotfiles 管理しません。既存ファイルへ次のブロックを追記します。
-
-```json
-{
-  "statusLine": {
-    "type": "command",
-    "command": "~/.claude/statusline.sh",
-    "padding": 2
-  }
-}
-```
-
-`claude-statusline` は `jq` と `git` を使います。clone 先が `~/dotfiles` でない場合は、symlink 元パスを実際のパスに置き換えてください。
+`claude/settings.json` は theme・statusLine・hooks などを管理します。hooks のパスは `~` 相対です。`claude-statusline` は `jq` と `git` を使います。clone 先が `~/dotfiles` でない場合は、symlink 元パスを実際のパスに置き換えてください。
 
 ### Herdr Multi-Agent System
 
@@ -243,9 +297,9 @@ Codex or Claude acts as the opt-in Orchestrator. It owns planning, user approval
 
 | Role | Harness | Model | Use |
 | --- | --- | --- | --- |
-| Explorer | Cursor Agent, OpenCode fallback | `composer-2.5` | fresh read-only repository evidence |
-| Implementer | Cursor Agent, OpenCode fallback | `cursor-grok-4.5-high` | approved-plan implementation and validation |
-| Reviewer | Cursor Agent, OpenCode fallback | `composer-2.5` | fresh read-only diff and test review |
+| Explorer | Cursor Agent | `composer-2.5` | fresh read-only repository evidence |
+| Implementer | Cursor Agent | `cursor-grok-4.5-high` | approved-plan implementation and validation |
+| Reviewer | Cursor Agent | `composer-2.5` | fresh read-only diff and test review |
 
 Install the official `herdr` skill into Codex and Claude with `npx skills`, then run the repository installer for the Orchestrator skill, agent definitions, and `herdr-worker` command:
 
@@ -263,11 +317,9 @@ Operational contract:
 - Successful one-shot panes close after their report is captured. The Orchestrator closes the retained Implementer pane at task completion.
 - Blocked, crashed, timed-out, or ambiguous panes stay open for diagnosis.
 - After capturing evidence and deciding to discard a failed worker, close that pane explicitly with `herdr pane close <pane-id>`; `herdr-worker close` intentionally ignores failed panes.
-- Cursor Agent is primary. OpenCode is attempted once only before Cursor launches: when the command is missing, status/authentication preflight fails normally, or the configured model is unavailable. Signal-derived preflight exits and every post-launch Cursor failure are returned without fallback.
-- OpenCode Explorer and Reviewer deny Bash as well as edit access. They use read-only file/search tools; Implementer retains Bash for approved changes and validation.
-- Pane labels include repository context, task, role, backend, run, and lifecycle state. Cleanup is scoped to the current tab and closes only successful worker panes; blocked or ambiguous panes remain.
+- Workers run on Cursor Agent only. A failed or blocked Cursor run is left open for diagnosis without fallback to another tool.
+- Pane labels include repository context, task, role, run, and lifecycle state. Cleanup is scoped to the current tab and closes only successful worker panes; blocked or ambiguous panes remain.
 - Worker reports use a per-turn completion token, so a retained Implementer follow-up cannot reuse an earlier turn's status marker.
-- OpenCode fallback uses the existing `explorer`, `implementer`, and `reviewer` agents in `.config/opencode/opencode.json`.
 
 Dry-run examples:
 
@@ -282,7 +334,6 @@ Validation:
 ```sh
 sh -n .agents/skills/orchestrating-herdr-workers/scripts/herdr-worker \
   .agents/skills/orchestrating-herdr-workers/scripts/herdr-worker-lib \
-  .agents/skills/orchestrating-herdr-workers/scripts/herdr-worker-run \
   .agents/skills/orchestrating-herdr-workers/scripts/install \
   .agents/skills/orchestrating-herdr-workers/tests/herdr-worker.sh \
   tests/herdr-worker.sh

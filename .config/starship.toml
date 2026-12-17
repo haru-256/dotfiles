@@ -16,6 +16,7 @@ $c\
 $rust\
 $golang\
 $nodejs\
+$bun\
 $php\
 $java\
 $kotlin\
@@ -32,7 +33,7 @@ $cmd_duration\
 $line_break\
 $character"""
 
-palette = 'catppuccin_latte'
+palette = 'catppuccin_mocha'
 command_timeout = 2000
 
 [os]
@@ -94,6 +95,11 @@ format = '[[($all_status$ahead_behind )](bold fg:crust bg:yellow)]($style)'
 
 [nodejs]
 symbol = ""
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+
+[bun]
+symbol = ""
 style = "bg:green"
 format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
 

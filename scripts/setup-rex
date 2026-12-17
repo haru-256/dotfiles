@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+
+import json
+import plistlib
+import subprocess
+from pathlib import Path
+
+domain = "com.superlogical.rex"
+directory = Path.home() / ".config/rex/themes"
+prefs = plistlib.loads(subprocess.check_output(["defaults", "export", domain, "-"]))
+settings = {
+    "terminalFontName": ("-string", "UDEV Gothic 35NF"),
+    "terminalFontPointSize": ("-float", 14.0),
+    "terminalFontSmoothing": ("-bool", True),
+    "appearance": ("-string", "dark"),
+    "interfaceStyle": ("-string", "blendTheme"),
+    "usesPaneGlass": ("-bool", True),
+    "prefersSampledPaneRim": ("-bool", True),
+    "terminalSelectionRoundedCorners": ("-bool", True),
+}
+
+# Rex はカスタムテーマの配列を plist の Data 型に JSON で保存する。
+current = json.loads(prefs.get("Workspace.customThemes", b"[]"))
+themes = {theme["id"]: theme for theme in current}
+for mode, name in (("dark", "mocha"), ("light", "latte")):
+    theme = json.loads((directory / f"catppuccin-{name}.json").read_text())
+    if theme["appearance"] != mode or not theme["palette"]:
+        raise ValueError(name)
+    themes[theme["id"]] = theme
+    settings[f"{mode}ThemeID"] = ("-string", theme["id"])
+
+updated = list(themes.values())
+if updated != current:
+    data = json.dumps(updated, separators=(",", ":")).encode()
+    subprocess.run(["defaults", "write", domain, "Workspace.customThemes", "-data", data.hex()], check=True)
+
+for key, (kind, value) in settings.items():
+    if prefs.get("Workspace." + key) != value:
+        subprocess.run(["defaults", "write", domain, "Workspace." + key, kind, str(value)], check=True)

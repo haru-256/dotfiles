@@ -2,7 +2,6 @@
 act = "latest"
 direnv = "latest"
 gcloud = "latest"
-gemini-cli = "latest"
 go = "latest"
 golangci-lint = "latest"
 jq = "latest"
@@ -13,16 +12,15 @@ kustomize = "latest"
 neovim = "latest"
 node = "lts"
 protoc = "latest"
-python = "3.12.13"
+python = ["3.15.2", { version = "3.12", bump = false }]
 ripgrep = "latest"
 rust = "latest"
 terraform = "latest"
 tree-sitter = "latest"
 usage = "latest"
-uv = "0.11.31"
+uv = "latest"
 fzf = "latest"
 "npm:track-cli" = "latest"
-"npm:track" = "latest"
 hadolint = "latest"
 dive = "latest"
 trivy = "latest"
@@ -31,7 +29,7 @@ dust = "latest"
 sd = "latest"
 fd = "latest"
 helm = "latest"
-starship = "1.26.0"
+starship = "1.28.0"
 zellij = "latest"
 claude = "latest"
 "go:golang.org/x/tools/gopls" = "latest"
@@ -44,15 +42,31 @@ helix = "latest"
 "npm:@earendil-works/pi-coding-agent" = "latest"
 "npm:@kilocode/cli" = "latest"
 "npm:cline" = "latest"
-azure-cli = { version = "latest", uvx_args = "--prerelease=allow" }
+"npm:command-code" = "latest"
+azure-cli = { version = "latest", python = "3.14" }
 tirith = "latest"
 herdr = "latest"
-"npm:agmsg" = { version = "latest", allow_low_downloads = true }
+xh = "latest"
+grok = "latest"
+ty = "latest"
+air = "latest"
+"pypi:httpie" = "latest"
+"go:github.com/go-delve/delve/cmd/dlv" = "latest"
+agy = "latest"
+stylua = "latest"
 
-[settings]
-idiomatic_version_file_enable_tools = []
-experimental = true
+[tools."http:devin"]
+version = "latest"
+url = "https://static.devin.ai/cli/{{ version }}/devin-{{ version }}-aarch64-apple-darwin.tar.gz"
+version_list_url = "https://static.devin.ai/cli/current/manifest.json"
+version_json_path = ".version"
+checksum_url = "https://static.devin.ai/cli/{{ version }}/manifest.json"
+checksum_expr = '"sha256:" + fromJSON(body).platforms["aarch64-apple-darwin"].sha256'
+bin_path = "bin"
 
 [env]
-CLOUDSDK_PYTHON="{{env.HOME}}/.local/share/mise/installs/python/3.12.13/bin/python"
+CLOUDSDK_PYTHON="{{env.HOME}}/.local/share/mise/installs/python/3.12/bin/python"
+SSL_CERT_FILE = "/opt/homebrew/etc/ca-certificates/cert.pem"
+REQUESTS_CA_BUNDLE = "/opt/homebrew/etc/ca-certificates/cert.pem"
+CURL_CA_BUNDLE = "/opt/homebrew/etc/ca-certificates/cert.pem"
 

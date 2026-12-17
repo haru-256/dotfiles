@@ -4,6 +4,12 @@ vim.keymap.set("n", "-", "<CMD>Oil<CR>", { desc = "Open parent directory in Oil"
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })
 vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
+vim.keymap.set("n", "<leader>|", "<cmd>vsplit<cr>", { desc = "Split window right" })
+vim.keymap.set("n", "<leader>-", "<cmd>split<cr>", { desc = "Split window below" })
+vim.keymap.set("n", "<leader>z", function()
+  Snacks.zen.zoom()
+end, { desc = "Toggle window zoom" })
+
 vim.keymap.set("n", "<C-h>", "<C-w><C-h>", { desc = "Move focus to the left window" })
 vim.keymap.set("n", "<C-j>", "<C-w><C-j>", { desc = "Move focus to the lower window" })
 vim.keymap.set("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to the upper window" })

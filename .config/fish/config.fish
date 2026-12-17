@@ -1,3 +1,11 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/haru256/.docker/bin"
+# End of Docker Desktop section.
+
+# 以下の問題でmac標準の/usr/bin/curl は古いCAを見るのでbrew経由のcurlを使用。Keg-onlyなので自分でpathを通す
+# https://emudhra.com/en/faq/request-ca-certificate-ssl-tls-emudhra
+fish_add_path /opt/homebrew/opt/curl/bin
+
 fish_add_path $HOME/.local/bin
 fish_add_path /usr/local/sbin
 
@@ -82,7 +90,7 @@ end
 alias cdr="cd (git rev-parse --show-toplevel)"
 
 # theme
-fish_config theme choose "Catppuccin Latte"
+fish_config theme choose "Catppuccin Mocha"
 
 # add path for gcloud
 source "$(brew --prefix)/share/google-cloud-sdk/path.fish.inc"
@@ -103,15 +111,15 @@ set -gx CPPFLAGS -I/opt/homebrew/opt/openjdk/include
 # fzf
 # dracura
 # set -x FZF_DEFAULT_OPTS "--layout=reverse --border=rounded --color=fg:#f8f8f2,bg:#282a36,hl:#bd93f9 --color=fg+:#f8f8f2,bg+:#44475a,hl+:#bd93f9 --color=info:#ffb86c,prompt:#50fa7b,pointer:#ff79c6 --color=marker:#ff79c6,spinner:#ffb86c,header:#6272a4"
-# catppuccin latte
+# catppuccin mocha (https://github.com/catppuccin/fzf)
 set -x FZF_DEFAULT_OPTS "\
 --layout=reverse \
 --border=rounded \
---color=bg+:#ccd0da,bg:#eff1f5,spinner:#dc8a78,hl:#d20f39 \
---color=fg:#4c4f69,header:#d20f39,info:#8839ef,pointer:#dc8a78 \
---color=marker:#7287fd,fg+:#4c4f69,prompt:#8839ef,hl+:#d20f39 \
---color=selected-bg:#bcc0cc \
---color=border:#ccd0da,label:#4c4f69"
+--color=bg+:#313244,bg:#1E1E2E,spinner:#F5E0DC,hl:#F38BA8 \
+--color=fg:#CDD6F4,header:#F38BA8,info:#CBA6F7,pointer:#F5E0DC \
+--color=marker:#B4BEFE,fg+:#CDD6F4,prompt:#CBA6F7,hl+:#F38BA8 \
+--color=selected-bg:#45475A \
+--color=border:#6C7086,label:#CDD6F4"
 # bind for ghq + fzf
 bind \c] "ghq-fzf && commandline -f repaint"
 

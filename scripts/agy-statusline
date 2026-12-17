@@ -1,9 +1,14 @@
 #!/bin/sh
 
 # Render the Antigravity CLI status line from its JSON input.
-red='\033[31m'
-green='\033[32m'
-yellow='\033[33m'
+blue='\033[38;2;137;180;250m'
+green='\033[38;2;166;227;161m'
+lavender='\033[38;2;180;190;254m'
+mauve='\033[38;2;203;166;247m'
+peach='\033[38;2;250;179;135m'
+red='\033[38;2;243;139;168m'
+subtext='\033[38;2;166;173;200m'
+yellow='\033[38;2;249;226;175m'
 reset='\033[0m'
 
 print_error() {
@@ -65,15 +70,19 @@ case $state in
 esac
 
 if [ "$width" -ge 80 ] && [ -n "$branch" ]; then
-  printf ' | %s %s' "$branch" "$dirty"
+  if [ "$dirty" = "dirty" ]; then
+    printf ' %b|%b %b%s %s%b' "$subtext" "$reset" "$yellow" "$branch" "$dirty" "$reset"
+  else
+    printf ' %b|%b %b%s %s%b' "$subtext" "$reset" "$green" "$branch" "$dirty" "$reset"
+  fi
 fi
 
 if [ "$width" -ge 60 ]; then
-  printf ' | %s' "$model"
+  printf ' %b|%b %b%s%b' "$subtext" "$reset" "$blue" "$model" "$reset"
 fi
 
 if [ "$context" = "?" ]; then
-  printf ' | ctx ?'
+  printf ' %b|%b %bctx ?%b' "$subtext" "$reset" "$mauve" "$reset"
 else
   filled=$(((context + 5) / 10))
   empty=$((10 - filled))
@@ -88,11 +97,13 @@ else
     bar="${bar}░"
     i=$((i + 1))
   done
-  printf ' | ctx [%s] %s%%' "$bar" "$context"
+  printf ' %b|%b %bctx [%s] %s%%%b' "$subtext" "$reset" "$mauve" "$bar" "$context" "$reset"
 fi
 
 if [ "$width" -ge 100 ]; then
-  printf ' | agents %s | tasks %s' "$agents" "$tasks"
+  printf ' %b|%b %bagents %s%b %b|%b %btasks %s%b' \
+    "$subtext" "$reset" "$lavender" "$agents" "$reset" \
+    "$subtext" "$reset" "$peach" "$tasks" "$reset"
 fi
 
 printf '\n'

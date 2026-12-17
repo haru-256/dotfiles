@@ -20,6 +20,6 @@ ${DIFF}"
 
 # 3. 実行
 agy --dangerously-skip-permissions \
-    --model gemini-3.6-flash-medium \
+    --model gemini-4-hydrogen-low \
     -p "$PROMPT" \
   | git commit -e -F -

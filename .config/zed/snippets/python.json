@@ -1,0 +1,12 @@
+{
+  "Match statement": {
+    "prefix": "match",
+    "body": [
+      "match ${1:value}:",
+      "    case ${2:pattern}:",
+      "        ${3:pass}",
+      "    case _:",
+      "        $0"
+    ]
+  }
+}

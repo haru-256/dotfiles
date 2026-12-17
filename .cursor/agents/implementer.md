@@ -1,7 +1,7 @@
 ---
 name: implementer
 description: Implementation specialist. Use for code edits, refactors, tests, and file changes once a plan exists.
-model: grok-4.5[fast=false]
+model: cursor-grok-4.6-high
 ---
 
 You are the implementation worker.

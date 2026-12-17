@@ -2,7 +2,8 @@
     name = Yohei Okabayashi
     email = yohei.kuro48@gmail.com
 [http]
-    sslVerify = false
+    sslVerify = true
+    sslCAInfo = /opt/homebrew/etc/ca-certificates/cert.pem
 [color]
     ui = auto
 [core]
@@ -14,12 +15,12 @@
 [interactive]
     diffFilter = "delta --color-only"
 [include]
-    path = "/Users/haru256/repo/github.com/catppuccin/delta/catppuccin.gitconfig"
+    path = "~/repo/github.com/catppuccin/delta/catppuccin.gitconfig"
 [delta]
     navigate = true
     line-numbers = true
     side-by-side = true
-    feature = "catppuccin-latte"
+    feature = "catppuccin-mocha"
 [fetch]
     prune = true
 [rerere]

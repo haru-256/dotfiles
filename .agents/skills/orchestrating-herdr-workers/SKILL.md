@@ -46,11 +46,11 @@ Reading a report whole is not the same as believing it. Before relaying any work
 
 ## Backend Policy
 
-Cursor Agent is primary. OpenCode is a one-time fallback only before Cursor launches: the Cursor command is missing, authentication/status preflight fails normally, or the configured model is unavailable. Signal-derived preflight exits do not fall back. After Cursor launches, never start OpenCode automatically, regardless of exit status or apparent worktree state. OpenCode Explorer and Reviewer have Bash denied to preserve read-only behavior. Preserve the Cursor pane and report `BLOCKED` when safe continuation is uncertain.
+Workers run on Cursor Agent only. There is no automatic fallback to another backend. Preserve the Cursor pane and report `BLOCKED` when safe continuation is uncertain.
 
 ## Session Policy
 
-Sessions are task-scoped, not long-lived. Explorer and Reviewer are one-shot. Retain Implementer only for accepted review fixes in the same repository, worktree, task, and backend. Never reuse a worker across unrelated tasks.
+Sessions are task-scoped, not long-lived. Explorer and Reviewer are one-shot. Retain Implementer only for accepted review fixes in the same repository, worktree, and task. Never reuse a worker across unrelated tasks.
 
 Blocked or ambiguous panes are intentionally excluded from `herdr-worker close`. Capture the evidence first; after diagnosis and an explicit decision to discard that worker, close it directly with `herdr pane close <pane-id>`.
 

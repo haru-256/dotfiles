@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(docker:*)",
+      "Shell(ls /Applications | grep -iE 'docker|orbstack|podman'; which colima limactl 2>&1; echo \"---\"; colima status 2>&1)"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

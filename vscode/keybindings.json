@@ -1,7 +1,7 @@
 // Place your key bindings in this file to override the default: []
 [
   {
-    "key": "ctrl+[Semicolon]",
+    "key": "ctrl+;",
     "command": "workbench.action.terminal.toggleTerminal"
   },
   {
@@ -42,7 +42,7 @@
   {
     "key": "shift+j",
     "command": "workbench.action.nextEditor",
-    "when": "!inputFocus || vim.mode != 'Insert'"
+    "when": "(vim.mode != 'Insert' || !inputFocus) && !terminalFocus"
   },
   {
     "key": "shift+cmd+]",
@@ -51,7 +51,7 @@
   {
     "key": "shift+k",
     "command": "workbench.action.previousEditor",
-    "when": "!inputFocus || vim.mode != 'Insert'"
+    "when": "activeEditor && (!inputFocus || vim.mode != 'Insert')"
   },
   {
     "key": "shift+cmd+[",
@@ -80,7 +80,7 @@
   {
     "key": "; e",
     "command": "workbench.view.explorer",
-    "when": "!editorTextFocus"
+    "when": "!editorTextFocus && !terminalFocus"
   },
   {
     "key": "; e",
@@ -90,52 +90,52 @@
   {
     "key": "; f",
     "command": "workbench.action.quickOpen",
-    "when": "!editorTextFocus"
+    "when": "!editorTextFocus && !terminalFocus"
   },
   {
     "key": "; t",
     "command": "workbench.action.toggleSidebarVisibility",
-    "when": "!editorTextFocus"
+    "when": "!editorTextFocus && !terminalFocus"
   },
   {
     "key": "; q",
     "command": "workbench.action.closeActiveEditor",
-    "when": "!editorTextFocus"
+    "when": "!editorTextFocus && !terminalFocus"
   },
   {
     "key": "; j",
     "command": "workbench.action.moveEditorToNextGroup",
-    "when": "!editorTextFocus"
+    "when": "!editorTextFocus && !terminalFocus"
   },
   {
     "key": "; k",
     "command": "workbench.action.moveEditorToPreviousGroup",
-    "when": "!editorTextFocus"
+    "when": "!editorTextFocus && !terminalFocus"
   },
   {
     "key": "; l",
     "command": "workbench.action.moveEditorToRightGroup",
-    "when": "!editorTextFocus"
+    "when": "!editorTextFocus && !terminalFocus"
   },
   {
     "key": "; h",
     "command": "workbench.action.moveEditorToLeftGroup",
-    "when": "!editorTextFocus"
+    "when": "!editorTextFocus && !terminalFocus"
   },
   {
     "key": "; c",
     "command": "workbench.action.showCommands",
-    "when": "!editorTextFocus"
+    "when": "!editorTextFocus && !terminalFocus"
   },
   {
     "key": "; z",
     "command": "workbench.action.toggleZenMode",
-    "when": "!editorTextFocus"
+    "when": "!editorTextFocus && !terminalFocus"
   },
   {
     "key": "; s",
     "command": "workbench.view.search",
-    "when": "!editorTextFocus"
+    "when": "!editorTextFocus && !terminalFocus"
   },
   {
     "key": "ctrl+w h",
@@ -189,5 +189,35 @@
   {
     "key": "ctrl+q",
     "command": "-workbench.action.quickOpenView"
+  },
+  {
+    "key": "; o",
+    "command": "workbench.action.quickOpenView",
+    "when": "!editorTextFocus && !terminalFocus"
+  },
+  {
+    "key": "cmd+i",
+    "command": "-editor.action.triggerSuggest",
+    "when": "editorHasCompletionItemProvider && textInputFocus && !editorReadonly && !suggestWidgetVisible"
+  },
+  {
+    "key": "alt+h",
+    "command": "-editor.action.accessibilityHelpOpenHelpLink",
+    "when": "accessibilityHelpIsShown"
+  },
+  {
+    "key": "shift+alt+cmd+i",
+    "command": "cloudcode.duetAI.showinEditor",
+    "when": "authLoggedIn && config.geminicodeassist.enable && editorTextFocus && shouldRegisterInEditorCommand && !inGeminiDiffView && !isInDiffEditor"
+  },
+  {
+    "key": "cmd+i",
+    "command": "-cloudcode.duetAI.showinEditor",
+    "when": "authLoggedIn && config.geminicodeassist.enable && editorTextFocus && shouldRegisterInEditorCommand && !inGeminiDiffView && !isInDiffEditor"
+  },
+  {
+    "key": "cmd+i",
+    "command": "-geminicodeassist.showinEditor",
+    "when": "authLoggedIn && config.geminicodeassist.enable && editorTextFocus && shouldRegisterInEditorCommand && !inGeminiDiffView && !isInDiffEditor"
   }
 ]

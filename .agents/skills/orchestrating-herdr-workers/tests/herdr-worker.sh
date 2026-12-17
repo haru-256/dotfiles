@@ -4,10 +4,10 @@ set -eu
 SKILL_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
 ROOT_DIR=$(CDPATH= cd -- "$SKILL_DIR/../../.." && pwd -P)
 SCRIPT="$SKILL_DIR/scripts/herdr-worker"
-RUNNER="$SKILL_DIR/scripts/herdr-worker-run"
 INSTALL_SCRIPT="$SKILL_DIR/scripts/install"
 PROMPT_DIR="$SKILL_DIR/prompts"
 TMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/herdr-worker-test.XXXXXX")
+TMP_DIR=$(CDPATH= cd -- "$TMP_DIR" && pwd -P)
 trap 'rm -rf "$TMP_DIR"' EXIT HUP INT TERM
 
 assert_contains() {
@@ -47,7 +47,6 @@ assert_fails_with() {
 for file in \
   "$SKILL_DIR/SKILL.md" \
   "$SCRIPT" \
-  "$RUNNER" \
   "$INSTALL_SCRIPT" \
   "$PROMPT_DIR/shared.md" \
   "$PROMPT_DIR/explorer.md" \
@@ -67,7 +66,7 @@ assert_contains "$skill_md" "After each fix, run validation and a fresh Reviewer
 assert_contains "$skill_md" "retained same-task Implementer"
 assert_contains "$skill_md" "repeat until no accepted findings remain"
 
-for script in "$SCRIPT" "$RUNNER" "$INSTALL_SCRIPT" "$0"
+for script in "$SCRIPT" "$INSTALL_SCRIPT" "$0"
 do
   sh -n "$script"
 done
@@ -138,13 +137,14 @@ assert_contains "$implementer_output" "PLAN=$TMP_DIR/repo/docs/superpowers/plans
 assert_contains "$implementer_output" "RETAIN_PANE=1"
 
 reviewer_output=$(
-  HERDR_WORKER_BACKEND=opencode run_dry run reviewer --task-id task --plan docs/superpowers/plans/task.md
+  run_dry run reviewer --task-id task --plan docs/superpowers/plans/task.md
 )
 assert_contains "$reviewer_output" "ROLE=reviewer"
-assert_contains "$reviewer_output" "BACKEND=opencode"
-assert_contains "$reviewer_output" "OPENCODE_AGENT=reviewer"
+assert_contains "$reviewer_output" "BACKEND=cursor"
+assert_contains "$reviewer_output" "MODEL=composer-2.5"
 assert_contains "$reviewer_output" "READ_ONLY=1"
 assert_contains "$reviewer_output" "RETAIN_PANE=0"
+assert_not_contains "$reviewer_output" "OPENCODE"
 
 install_output=$(
   HERDR_WORKER_INSTALL_DRY_RUN=1 \
@@ -211,23 +211,7 @@ mkdir -p "$FAKE_BIN"
 cat >"$FAKE_BIN/cursor-agent" <<'EOF'
 #!/bin/sh
 printf 'cursor-agent %s\n' "$*" >>"$FAKE_LOG"
-case "${1:-}" in
-  status) exit "${FAKE_CURSOR_PREFLIGHT_STATUS:-0}" ;;
-  models)
-    printf '%s\n' "composer-2.5" "cursor-grok-4.5-high"
-    exit "${FAKE_CURSOR_MODELS_STATUS:-0}"
-    ;;
-esac
-if [ -n "${FAKE_CURSOR_EDIT_PATH:-}" ]; then
-  printf '%s\n' "cursor edit" >>"$FAKE_CURSOR_EDIT_PATH"
-fi
-exit "${FAKE_CURSOR_RUN_STATUS:-0}"
-EOF
-
-cat >"$FAKE_BIN/mise" <<'EOF'
-#!/bin/sh
-printf 'mise %s\n' "$*" >>"$FAKE_LOG"
-exit "${FAKE_OPENCODE_STATUS:-0}"
+exit 0
 EOF
 
 cat >"$FAKE_BIN/herdr" <<'EOF'
@@ -310,6 +294,9 @@ JSON
         cat "$_fake_prompt" >>"$FAKE_LOG"
         printf 'PROMPT_END\n' >>"$FAKE_LOG"
       fi
+      if [ "${FAKE_HERDR_EXEC_LAUNCHER:-0}" = "1" ]; then
+        sh "$_fake_launcher"
+      fi
     fi
     ;;
   "agent wait"|"agent prompt"|"pane close")
@@ -321,71 +308,21 @@ JSON
 esac
 EOF
 
-chmod +x "$FAKE_BIN/cursor-agent" "$FAKE_BIN/mise" "$FAKE_BIN/herdr"
-printf '%s\n' "worker prompt" >"$TMP_DIR/worker-prompt.md"
+chmod +x "$FAKE_BIN/cursor-agent" "$FAKE_BIN/herdr"
 
 : >"$FAKE_LOG"
-PATH="$FAKE_BIN:$PATH" FAKE_LOG="$FAKE_LOG" HERDR_WORKER_CURSOR_BIN=cursor-agent \
-  "$RUNNER" cursor explorer "$TMP_DIR/repo" "$TMP_DIR/worker-prompt.md"
-runner_log=$(cat "$FAKE_LOG")
-assert_contains "$runner_log" "cursor-agent --workspace $TMP_DIR/repo --model composer-2.5 --mode ask"
-assert_not_contains "$runner_log" "mise exec -- opencode"
+PATH="$FAKE_BIN:$PATH" FAKE_LOG="$FAKE_LOG" HERDR_ENV=1 HERDR_WORKSPACE_ID= HERDR_WORKER_REPO_ROOT="$TMP_DIR/repo" \
+  FAKE_HERDR_EXEC_LAUNCHER=1 "$SCRIPT" run explorer --task-id task --brief "find files" >/dev/null
+explorer_launch_log=$(cat "$FAKE_LOG")
+assert_contains "$explorer_launch_log" "cursor-agent --workspace $TMP_DIR/repo --model composer-2.5 --mode ask"
+assert_contains "$explorer_launch_log" "REPORT[test-turn]: BEGIN"
 
 : >"$FAKE_LOG"
-PATH="$FAKE_BIN:$PATH" FAKE_LOG="$FAKE_LOG" HERDR_WORKER_CURSOR_BIN=cursor-agent \
-  FAKE_CURSOR_PREFLIGHT_STATUS=1 "$RUNNER" cursor implementer "$TMP_DIR/repo" "$TMP_DIR/worker-prompt.md"
-fallback_log=$(cat "$FAKE_LOG")
-assert_contains "$fallback_log" "cursor-agent status"
-assert_contains "$fallback_log" "mise exec -- opencode $TMP_DIR/repo --agent implementer --mini"
-
-: >"$FAKE_LOG"
-if PATH="$FAKE_BIN:$PATH" FAKE_LOG="$FAKE_LOG" HERDR_WORKER_CURSOR_BIN=cursor-agent \
-  FAKE_CURSOR_PREFLIGHT_STATUS=129 "$RUNNER" cursor implementer "$TMP_DIR/repo" "$TMP_DIR/worker-prompt.md"; then
-  printf '%s\n' "signal-derived Cursor status preflight returned success" >&2
-  exit 1
-fi
-preflight_signal_log=$(cat "$FAKE_LOG")
-assert_not_contains "$preflight_signal_log" "mise exec -- opencode"
-
-: >"$FAKE_LOG"
-if PATH="$FAKE_BIN:$PATH" FAKE_LOG="$FAKE_LOG" HERDR_WORKER_CURSOR_BIN=cursor-agent \
-  FAKE_CURSOR_MODELS_STATUS=129 "$RUNNER" cursor implementer "$TMP_DIR/repo" "$TMP_DIR/worker-prompt.md"; then
-  printf '%s\n' "signal-derived Cursor models preflight returned success" >&2
-  exit 1
-fi
-models_signal_log=$(cat "$FAKE_LOG")
-assert_not_contains "$models_signal_log" "mise exec -- opencode"
-
-: >"$FAKE_LOG"
-if PATH="$FAKE_BIN:$PATH" FAKE_LOG="$FAKE_LOG" HERDR_WORKER_CURSOR_BIN=cursor-agent \
-  FAKE_CURSOR_RUN_STATUS=75 "$RUNNER" cursor reviewer "$TMP_DIR/repo" "$TMP_DIR/worker-prompt.md"; then
-  printf '%s\n' "post-launch Cursor failure returned success" >&2
-  exit 1
-fi
-unchanged_log=$(cat "$FAKE_LOG")
-assert_contains "$unchanged_log" "cursor-agent --workspace $TMP_DIR/repo --model composer-2.5 --mode ask"
-assert_not_contains "$unchanged_log" "mise exec -- opencode"
-
-: >"$FAKE_LOG"
-if PATH="$FAKE_BIN:$PATH" FAKE_LOG="$FAKE_LOG" HERDR_WORKER_CURSOR_BIN=cursor-agent \
-  FAKE_CURSOR_RUN_STATUS=129 "$RUNNER" cursor reviewer "$TMP_DIR/repo" "$TMP_DIR/worker-prompt.md"; then
-  printf '%s\n' "signal-derived Cursor exit returned success" >&2
-  exit 1
-fi
-signal_log=$(cat "$FAKE_LOG")
-assert_not_contains "$signal_log" "mise exec -- opencode"
-
-git -C "$TMP_DIR/repo" checkout -- docs/superpowers/plans/task.md
-: >"$FAKE_LOG"
-if PATH="$FAKE_BIN:$PATH" FAKE_LOG="$FAKE_LOG" HERDR_WORKER_CURSOR_BIN=cursor-agent \
-  FAKE_CURSOR_RUN_STATUS=75 FAKE_CURSOR_EDIT_PATH="$TMP_DIR/repo/docs/superpowers/plans/task.md" \
-  "$RUNNER" cursor implementer "$TMP_DIR/repo" "$TMP_DIR/worker-prompt.md"; then
-  printf '%s\n' "runner fell back after Cursor changed the worktree" >&2
-  exit 1
-fi
-changed_log=$(cat "$FAKE_LOG")
-assert_not_contains "$changed_log" "mise exec -- opencode"
-git -C "$TMP_DIR/repo" checkout -- docs/superpowers/plans/task.md
+PATH="$FAKE_BIN:$PATH" FAKE_LOG="$FAKE_LOG" HERDR_ENV=1 HERDR_WORKSPACE_ID= HERDR_WORKER_REPO_ROOT="$TMP_DIR/repo" \
+  FAKE_HERDR_EXEC_LAUNCHER=1 "$SCRIPT" run implementer --task-id task --plan docs/superpowers/plans/task.md --brief "implement" >/dev/null
+implementer_launch_log=$(cat "$FAKE_LOG")
+assert_contains "$implementer_launch_log" "cursor-agent --workspace $TMP_DIR/repo --model cursor-grok-4.5-high "
+assert_not_contains "$implementer_launch_log" "--mode ask"
 
 : >"$FAKE_LOG"
 PATH="$FAKE_BIN:$PATH" FAKE_LOG="$FAKE_LOG" HERDR_ENV=1 HERDR_WORKSPACE_ID= HERDR_WORKER_REPO_ROOT="$TMP_DIR/repo" \

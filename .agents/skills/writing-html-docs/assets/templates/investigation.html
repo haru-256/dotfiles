@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<!--
+  writing-html-docs / 調査・デバッグ結果のテンプレート。
+  骨格の詳細は references/document-shapes.md の「調査・デバッグ結果」。
+
+  これは常設の骨ではなく、候補の部品集である。
+  使わない部品（nav.toc、figure.diagram、details、warn）は消す。
+  figure.diagram を消したら、mermaid の script タグと初期化も消してよい。
+  残す骨は 4 つ。配色トークン / p.question と dl.meta / div.answer /
+  figure.snippet の figcaption。
+
+  見出しは骨格の名前のままにせず、その節の結論の一文に置き換える。
+
+  色は :root、dark の 2 か所を対で編集する。
+  1 つ欠けると、そのコンテキストでだけ色が取り残される。
+  トークンの規約は templates/ の 4 枚で共有する。変えるときは全部へ。
+-->
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ドキュメントの題</title>
+
+  <!-- highlight.js のテーマ。light を既定に敷き、dark は dark のときだけ上書きする。 -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css"
+        integrity="sha384-eFTL69TLRZTkNfYZOLM+G04821K1qZao/4QLJbet1pP4tcF+fdXq/9CdqAbWRl/L"
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" media="(prefers-color-scheme: dark)"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css"
+        integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH"
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    /* ---- 配色トークン ----
+       色はここにしか置かない。本文側では var() だけを使う。 */
+    :root {
+      /* スクロールバーやフォーム部品など、ブラウザが描く部分も配色に追従させる */
+      color-scheme: light dark;
+
+      --bg: #ffffff;
+      --fg: #1f2328;
+      --muted: #59636e;
+      --card: #f6f8fa;
+      --line: #d1d9e0;
+      --accent: #0969da;
+      --code-bg: #eff2f5;
+      --pre-bg: #f6f8fa;
+      --pre-fg: #1f2328;
+      --answer-bg: #ddf4e4;
+      --answer-line: #4ac26b;
+      --warn-bg: #fff8c5;
+      --warn-line: #d4a72c;
+      --max: 52rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --fg: #e6edf3;
+        --muted: #9198a1;
+        --card: #161b22;
+        --line: #2f3742;
+        --accent: #6cb0ff;
+        --code-bg: #1f2530;
+        --pre-bg: #161b22;
+        --pre-fg: #e6edf3;
+        --answer-bg: #0f2417;
+        --answer-line: #2f6f42;
+        --warn-bg: #2a2213;
+        --warn-line: #7d6a2b;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--fg);
+      background: var(--bg);
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    header, main, footer {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding-right: 1.25rem;
+      padding-left: 1.25rem;
+    }
+
+    header { padding-top: 2.6rem; padding-bottom: 1.4rem; }
+    main { padding-bottom: 4rem; }
+
+    h1 { margin: 0 0 0.6rem; font-size: clamp(1.7rem, 5.5vw, 2.2rem); line-height: 1.34; }
+    h2 {
+      margin: 3rem 0 0.9rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--line);
+      font-size: 1.4rem;
+      line-height: 1.45;
+      scroll-margin-top: 1rem;
+    }
+    h3 { margin: 2rem 0 0.6rem; font-size: 1.1rem; line-height: 1.55; }
+    p { margin: 0 0 1rem; }
+    li { margin: 0.28rem 0; }
+    a { color: var(--accent); }
+
+    /* この文書が答える問い。読者が最初に読む一行。 */
+    .question {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    /* 読者と判断。問い（p.question）と対で冒頭に置く。 */
+    dl.meta {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.1rem 0.6rem;
+      margin: 0.7rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    dl.meta dt { font-weight: 700; }
+    dl.meta dd { margin: 0; }
+
+    /* 冒頭の答え。ここだけ読んで問いに答えが出る状態にする。 */
+    .answer {
+      margin: 1.4rem 0 2rem;
+      padding: 0.95rem 1.1rem;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--answer-line);
+      border-radius: 10px;
+      background: var(--answer-bg);
+    }
+    .answer > strong:first-child { display: block; margin-bottom: 0.25rem; }
+
+    .warn {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.1rem;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--warn-line);
+      border-radius: 10px;
+      background: var(--warn-bg);
+    }
+    .warn > strong:first-child { display: block; margin-bottom: 0.25rem; }
+
+    /* ---- 目次 ---- */
+    nav.toc {
+      margin: 0 0 2.4rem;
+      padding: 0.9rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+    }
+    nav.toc > strong { display: block; margin-bottom: 0.3rem; }
+    nav.toc ol { margin: 0; padding-left: 1.35rem; }
+    nav.toc a { text-decoration: none; }
+    nav.toc a:hover { text-decoration: underline; }
+
+    /* ---- コード ---- */
+    code, kbd {
+      padding: 0.1em 0.34em;
+      border-radius: 4px;
+      background: var(--code-bg);
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    pre {
+      margin: 0.5rem 0 0.4rem;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--pre-bg);
+      color: var(--pre-fg);
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+    /* hljs のテーマからは配色だけ借り、下地はトークンに合わせる */
+    pre code, pre code.hljs { padding: 0; background: transparent; color: inherit; }
+
+    /* コードの出どころ。引用には必ず添える。 */
+    figure.snippet { margin: 1.2rem 0 1.4rem; }
+    figure.snippet figcaption {
+      color: var(--muted);
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    /* ---- 層。結論の下に畳む詳細 ---- */
+    details {
+      margin: 1.2rem 0;
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+    }
+    details[open] { padding-bottom: 0.9rem; }
+    summary { cursor: pointer; font-weight: 700; }
+    summary::marker { color: var(--muted); }
+
+    /* ---- 表 ---- */
+    .scroller { overflow-x: auto; }
+    table {
+      display: block;
+      overflow-x: auto;
+      max-width: 100%;
+      width: 100%;
+      margin: 1rem 0 1.35rem;
+      border-collapse: collapse;
+      background: var(--card);
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      /* body の anywhere は日本語の長い行を折るための設定で、表のセルに当たると
+         repository が reposi/tory と語の途中で割れる。表だけ break-word に戻す。 */
+      overflow-wrap: break-word;
+    }
+    th { background: var(--code-bg); }
+    table caption {
+      margin-bottom: 0.4rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    /* ---- 図 ---- */
+    figure.diagram {
+      margin: 1.3rem 0;
+      padding: 1rem 0.75rem;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+    }
+    figure.diagram .mermaid { display: flex; justify-content: center; }
+    figure.diagram .mermaid svg {
+      max-width: 100%;
+      height: auto;
+    }
+    figure.diagram figcaption {
+      margin-top: 0.6rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+    /* CDN が落ちたとき、図が空欄になる代わりにソースを見せる */
+    .mermaid[data-fallback] {
+      display: block;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      background: var(--pre-bg);
+      color: var(--pre-fg);
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      white-space: pre;
+    }
+
+    /* 図の拡大モーダル */
+    dialog.diagram-dialog {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      padding: 1.2rem;
+      max-width: min(92vw, 1200px);
+      max-height: 90vh;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--fg);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    dialog.diagram-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(2px);
+    }
+    dialog.diagram-dialog .dialog-body {
+      overflow: auto;
+      max-height: calc(90vh - 4.5rem);
+      display: flex;
+      justify-content: center;
+      padding: 0.5rem 0;
+    }
+    dialog.diagram-dialog svg {
+      max-width: none;
+      height: auto;
+    }
+    dialog.diagram-dialog .close-btn {
+      display: block;
+      margin-left: auto;
+      margin-bottom: 0.5rem;
+      padding: 0.3rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--fg);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    dialog.diagram-dialog .close-btn:hover {
+      background: var(--code-bg);
+    }
+
+    footer {
+      padding-top: 1.4rem;
+      padding-bottom: 3rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+  </style>
+</head>
+
+<body>
+  <header>
+    <p class="question">問い: なぜこうなっているのか。一文の問いに落とす</p>
+    <h1>ドキュメントの題</h1>
+    <dl class="meta">
+      <dt>目的</dt><dd>何のために調べたか。この答えを使って誰が何をするか</dd>
+      <dt>背景</dt><dd>きっかけとなった事象と、いつ・どのリビジョンでの観測か</dd>
+    </dl>
+  </header>
+
+  <main>
+    <div class="answer">
+      <strong>答え</strong>
+      原因と、直す場所をここに 3 文以内で書く。
+    </div>
+
+    <!-- 見出しは骨格の名前のままにせず、その節の結論の一文に置き換える。 -->
+    <nav class="toc" aria-label="目次">
+      <strong>目次</strong>
+      <ol>
+        <li><a href="#symptom">症状と再現手順</a></li>
+        <li><a href="#evidence">根拠</a></li>
+        <li><a href="#fix">直すとき</a></li>
+        <li><a href="#unverified">確かめていないこと</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="symptom">症状と再現手順</h2>
+    <p>
+      観測された事実を、再現手順と一緒に書く。解釈はまだ書かない。
+    </p>
+
+    <h2 id="evidence">根拠</h2>
+    <p>
+      原因に至る鎖を辿る。各環に <code>file:line</code> かコマンド出力を添える。
+    </p>
+
+    <figure class="diagram">
+      <div class="mermaid">
+flowchart LR
+  A["呼び出し元"] --> B["関数"]
+  B --> C["出力"]
+      </div>
+      <figcaption>図: 原因に至る鎖など、文章だと組み立て直す関係だけを図にする</figcaption>
+    </figure>
+
+    <figure class="snippet">
+      <pre><code class="language-python">def example(value: int) -&gt; int:
+    return value * 2</code></pre>
+      <figcaption>src/example.py:12</figcaption>
+    </figure>
+
+    <h2 id="fix">直すとき</h2>
+    <p>
+      どこをどう直すかと、直ったことを何の観測で判定するか。
+    </p>
+
+    <div class="warn">
+      <strong>罠</strong>
+      直すときに踏みがちな罠は、踏む位置の直前に置く。
+    </div>
+
+    <h2 id="unverified">確かめていないこと</h2>
+    <p>
+      未検証の仮定、再現しなかった条件。半年後の自分が同じ道を辿らないように残す。
+    </p>
+
+    <h2 id="detail">詳細</h2>
+    <details>
+      <summary>生ログ、外れた筋、試して違った仮説はここに畳む</summary>
+      <pre><code class="language-plaintext">畳んだ中身</code></pre>
+    </details>
+  </main>
+
+  <footer>
+    <p>調査日 / 対象リビジョン / 書いた人</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"
+          integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU"
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.min.js"
+          integrity="sha384-aBQXj4hK6Jm05i7aQAsUV3bLdSUrHX1BGYfMB0166TtWt/RRaw+h0Eelme9OCOvy"
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    // CDN が読めなかったときに本文が壊れないことを、この読み込み側で保証する。
+    // ハイライトが無くてもコードは読めるが、mermaid が無いと図の要素が空欄になり、
+    // 何が書いてあったか分からなくなる。そのため mermaid だけソースを見せる。
+    (function () {
+      "use strict";
+
+      var darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      var SOURCE = "data-mermaid-source";
+
+      function highlight() {
+        if (typeof window.hljs === "undefined") return;
+        document.querySelectorAll("pre code").forEach(function (el) {
+          if (el.closest(".mermaid")) return;
+          // plaintext はディレクトリ構成やログに使う。色を付けると却って読みにくい。
+          if (el.classList.contains("language-plaintext")) return;
+          window.hljs.highlightElement(el);
+        });
+      }
+
+      // 描画すると要素の中身が SVG に変わり、元の定義が読めなくなる。
+      // 配色が変わったときに描き直せるよう、最初に退避しておく。
+      function resetToSource(block) {
+        if (block.hasAttribute(SOURCE)) {
+          block.textContent = block.getAttribute(SOURCE);
+          block.removeAttribute("data-processed");
+          block.removeAttribute("data-fallback");
+        } else {
+          block.setAttribute(SOURCE, block.textContent);
+        }
+      }
+
+      function showSource(blocks) {
+        blocks.forEach(function (block) {
+          if (block.hasAttribute("data-fallback")) return;
+          block.setAttribute("data-fallback", "");
+          block.textContent = block.textContent.trim();
+        });
+      }
+
+      function renderDiagrams(blocks) {
+        if (typeof window.mermaid === "undefined") {
+          showSource(blocks);
+          return;
+        }
+        blocks.forEach(resetToSource);
+        window.mermaid.initialize({
+          startOnLoad: false,
+          // 本文だけが暗くなり、図がライトのまま取り残されるのを避ける
+          theme: darkQuery.matches ? "dark" : "neutral",
+          securityLevel: "strict",
+          flowchart: { curve: "basis", htmlLabels: true },
+          themeVariables: {
+            fontFamily: "Hiragino Sans, Noto Sans JP, sans-serif",
+            fontSize: "14px",
+          },
+        });
+        window.mermaid.run({ nodes: blocks }).then(function () {
+          // 描画後の SVG はスクリーンリーダーに空要素と読まれる。figcaption を名前として渡す。
+          blocks.forEach(function (block) {
+            var svg = block.querySelector("svg");
+            if (!svg) return;
+            svg.setAttribute("role", "img");
+            var figure = block.closest("figure");
+            var caption = figure ? figure.querySelector("figcaption") : null;
+            if (caption) svg.setAttribute("aria-label", caption.textContent.trim());
+            setupZoom(block);
+          });
+        }).catch(function (error) {
+          console.error("mermaid の描画に失敗しました", error);
+          showSource(blocks);
+        });
+      }
+
+      // 図のクリックで拡大モーダルを表示
+      function setupZoom(block) {
+        var svg = block.querySelector("svg");
+        if (!svg) return;
+        svg.style.cursor = "zoom-in";
+        svg.setAttribute("title", "クリックで拡大表示");
+        svg.onclick = function () {
+          var dialog = document.querySelector("dialog.diagram-dialog");
+          if (!dialog) {
+            dialog = document.createElement("dialog");
+            dialog.className = "diagram-dialog";
+            dialog.innerHTML = '<button type="button" class="close-btn" aria-label="閉じる">閉じる ✕</button><div class="dialog-body"></div>';
+            dialog.querySelector(".close-btn").onclick = function () { dialog.close(); };
+            dialog.onclick = function (e) {
+              if (e.target === dialog) dialog.close();
+            };
+            document.body.appendChild(dialog);
+          }
+          var body = dialog.querySelector(".dialog-body");
+          body.innerHTML = svg.outerHTML;
+          var zoomedSvg = body.querySelector("svg");
+          if (zoomedSvg) {
+            zoomedSvg.style.cursor = "default";
+            zoomedSvg.removeAttribute("title");
+            zoomedSvg.onclick = null;
+          }
+          dialog.showModal();
+        };
+      }
+
+      function makeTablesAccessible() {
+        document.querySelectorAll("table").forEach(function (table) {
+          if (table.scrollWidth > table.clientWidth) {
+            table.setAttribute("tabindex", "0");
+            table.setAttribute("role", "region");
+            var caption = table.querySelector("caption");
+            table.setAttribute("aria-label", caption ? caption.textContent.trim() : "表");
+          }
+        });
+      }
+
+      function start() {
+        highlight();
+        makeTablesAccessible();
+        var blocks = document.querySelectorAll(".mermaid");
+        if (!blocks.length) return;
+        renderDiagrams(blocks);
+        // OS の配色はページを開いたまま切り替わりうる。CSS 変数は自動で追従するが、
+        // 描画済みの SVG は追従しないので描き直す。
+        darkQuery.addEventListener("change", function () {
+          renderDiagrams(blocks);
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start);
+      } else {
+        start();
+      }
+    })();
+  </script>
+</body>
+</html>

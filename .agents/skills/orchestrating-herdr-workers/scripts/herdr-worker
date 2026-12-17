@@ -111,13 +111,13 @@ case "$command_name" in
     fi
 
     herdr_worker_role_config "$role"
-    backend="${HERDR_WORKER_BACKEND:-cursor}"
-    case "$backend" in cursor|opencode) ;; *) herdr_worker_die "backend must be cursor or opencode: $backend" ;; esac
+    backend=cursor
+    cursor_bin="${HERDR_WORKER_CURSOR_BIN:-cursor-agent}"
 
     if [ "$dry_run" = "1" ]; then
       printf 'COMMAND=run\nROLE=%s\nBACKEND=%s\nMODEL=%s\nREAD_ONLY=%s\n' \
         "$role" "$backend" "$HERDR_WORKER_MODEL" "$HERDR_WORKER_READ_ONLY"
-      printf 'OPENCODE_AGENT=%s\nTASK_ID=%s\nDEPTH=%s\n' "$HERDR_WORKER_OPENCODE_AGENT" "$task_id" "$depth"
+      printf 'TASK_ID=%s\nDEPTH=%s\n' "$task_id" "$depth"
       printf 'PLAN=%s\nREPO_ROOT=%s\nPROMPT_DIR=%s\nRETAIN_PANE=%s\n' \
         "$plan" "$repo_root" "$prompt_dir" "$HERDR_WORKER_RETAIN_PANE"
       exit 0
@@ -125,6 +125,7 @@ case "$command_name" in
 
     command -v herdr >/dev/null 2>&1 || herdr_worker_die "herdr command is required"
     command -v jq >/dev/null 2>&1 || herdr_worker_die "jq command is required"
+    command -v "$cursor_bin" >/dev/null 2>&1 || herdr_worker_die "cursor-agent command is required: $cursor_bin"
     for prompt in "$prompt_dir/shared.md" "$prompt_dir/$role.md"; do
       [ -r "$prompt" ] || herdr_worker_die "prompt is not readable: $prompt"
     done
@@ -161,16 +162,17 @@ case "$command_name" in
     } >"$prompt_file"
     {
       printf '#!/bin/sh\nexec '
-      herdr_worker_shell_quote "$script_dir/herdr-worker-run"
-      printf ' '
-      herdr_worker_shell_quote "$backend"
-      printf ' '
-      herdr_worker_shell_quote "$role"
-      printf ' '
+      herdr_worker_shell_quote "$cursor_bin"
+      printf ' --workspace '
       herdr_worker_shell_quote "$repo_root"
-      printf ' '
+      printf ' --model '
+      herdr_worker_shell_quote "$HERDR_WORKER_MODEL"
+      if [ "$HERDR_WORKER_READ_ONLY" = "1" ]; then
+        printf ' --mode ask'
+      fi
+      printf ' "$(cat '
       herdr_worker_shell_quote "$prompt_file"
-      printf '\n'
+      printf ')"\n'
     } >"$launcher"
     chmod +x "$launcher"
 
