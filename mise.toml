@@ -1,0 +1,140 @@
+[bootstrap.brew]
+homebrew_metadata = false
+
+[bootstrap.brew.taps]
+"kdash-rs/kdash" = "https://github.com/kdash-rs/homebrew-kdash.git"
+"haru-256/tap" = "https://github.com/haru-256/homebrew-tap.git"
+
+[bootstrap.packages]
+# Brew Formulae (27)
+"brew:bat" = "latest"
+"brew:ca-certificates" = "latest"
+"brew:coreutils" = "latest"
+"brew:curl" = "latest"
+"brew:eza" = "latest"
+"brew:ffmpegthumbnailer" = "latest"
+"brew:fish" = "latest"
+"brew:gh" = "latest"
+"brew:ghq" = "latest"
+"brew:git" = "latest"
+"brew:git-delta" = "latest"
+"brew:git-lfs" = "latest"
+"brew:glow" = "latest"
+"brew:graphviz" = "latest"
+"brew:htop" = "latest"
+"brew:openjdk" = "latest"
+"brew:openssl@3" = "latest"
+"brew:poppler" = "latest"
+"brew:pstree" = "latest"
+"brew:tmux" = "latest"
+"brew:tree" = "latest"
+"brew:unar" = "latest"
+"brew:watch" = "latest"
+"brew:wget" = "latest"
+"brew:yazi" = "latest"
+"brew:zoxide" = "latest"
+"brew:kdash-rs/kdash/kdash" = "latest"
+
+# Brew Casks (34)
+"brew-cask:alt-tab" = "latest"
+"brew-cask:appcleaner" = "latest"
+"brew-cask:azookey" = "latest"
+"brew-cask:bitwarden" = "latest"
+"brew-cask:chatgpt" = "latest"
+"brew-cask:claude" = "latest"
+"brew-cask:cloudflare-warp" = "latest"
+"brew-cask:codex-app" = "latest"
+"brew-cask:codexbar" = "latest"
+"brew-cask:discord" = "latest"
+"brew-cask:docker-desktop" = "latest"
+"brew-cask:font-hack-nerd-font" = "latest"
+"brew-cask:font-hackgen-nerd" = "latest"
+"brew-cask:font-plemol-jp" = "latest"
+"brew-cask:font-plemol-jp-nf" = "latest"
+"brew-cask:font-symbols-only-nerd-font" = "latest"
+"brew-cask:font-udev-gothic-nf" = "latest"
+"brew-cask:ghostty" = "latest"
+"brew-cask:google-chrome" = "latest"
+"brew-cask:google-drive" = "latest"
+"brew-cask:haru-256/tap/mozkey" = "latest"
+"brew-cask:jordanbaird-ice" = "latest"
+"brew-cask:karabiner-elements" = "latest"
+"brew-cask:keyboardcleantool" = "latest"
+"brew-cask:meetingbar" = "latest"
+"brew-cask:notion" = "latest"
+"brew-cask:raycast" = "latest"
+"brew-cask:rex-app" = "latest"
+"brew-cask:shottr" = "latest"
+"brew-cask:slack" = "latest"
+"brew-cask:spotify" = "latest"
+"brew-cask:t3-code" = "latest"
+"brew-cask:zed" = "latest"
+"brew-cask:zoom" = "latest"
+
+[bootstrap.repos."~/.config/tmux/plugins/catppuccin/tmux"]
+url = "https://github.com/catppuccin/tmux.git"
+ref = "v2.1.3"
+
+[bootstrap.repos."~/.config/tmux/plugins/tmux-plugins/tmux-cpu"]
+url = "https://github.com/tmux-plugins/tmux-cpu.git"
+
+[bootstrap.repos."~/.config/tmux/plugins/tmux-plugins/tmux-battery"]
+url = "https://github.com/tmux-plugins/tmux-battery.git"
+
+[bootstrap.user]
+login_shell = "/opt/homebrew/bin/fish"
+
+[dotfiles]
+# A. symlink (24)
+"~/.config/mise/config.toml" = { source = "config/mise/config.toml", mode = "symlink" }
+"~/.gitconfig" = { source = "config/git/gitconfig", mode = "symlink" }
+"~/.config/git/catppuccin.gitconfig" = { source = "config/git/catppuccin.gitconfig", mode = "symlink" }
+"~/.config/ghostty/config" = { source = "config/ghostty/config", mode = "symlink" }
+"~/.config/herdr/config.toml" = { source = "config/herdr/config.toml", mode = "symlink" }
+"~/.config/karabiner" = { source = "config/karabiner", mode = "symlink" }
+"~/.config/tmux/tmux.conf" = { source = "config/tmux/tmux.conf", mode = "symlink" }
+"~/.config/zellij/config.kdl" = { source = "config/zellij/config.kdl", mode = "symlink" }
+"~/.config/starship.toml" = { source = "config/starship/starship.toml", mode = "symlink" }
+"~/.config/direnv/direnvrc" = { source = "config/direnv/direnvrc", mode = "symlink" }
+"~/.agents/AGENTS.md" = { source = "agents/AGENTS.md", mode = "symlink" }
+"~/.config/opencode/AGENTS.md" = { source = "agents/AGENTS.md", mode = "symlink" }
+"~/.gemini/GEMINI.md" = { source = "agents/AGENTS.md", mode = "symlink" }
+"~/.claude/CLAUDE.md" = { source = "agents/claude/CLAUDE.md", mode = "symlink" }
+"~/.claude/pstack-models.md" = { source = "agents/claude/pstack-models.md", mode = "symlink" }
+"~/.claude/statusline.sh" = { source = "agents/claude/statusline.sh", mode = "symlink" }
+"~/.claude/themes/catppuccin-mocha.json" = { source = "agents/themes/catppuccin-mocha.json", mode = "symlink" }
+"~/.codex/pstack-models.md" = { source = "agents/codex/pstack-models.md", mode = "symlink" }
+"~/.gemini/antigravity-cli/statusline.sh" = { source = "agents/antigravity/statusline.sh", mode = "symlink" }
+"~/.gemini/antigravity-cli/themes/catppuccin-mocha.json" = { source = "agents/themes/catppuccin-mocha.json", mode = "symlink" }
+"~/.gemini/antigravity-cli/themes/catppuccin-latte.json" = { source = "agents/themes/catppuccin-latte.json", mode = "symlink" }
+"~/.gemini/config/pstack-models.md" = { source = "agents/antigravity/pstack-models.md", mode = "symlink" }
+"~/.config/opencode/opencode.json" = { source = "agents/opencode/opencode.json", mode = "symlink" }
+"~/.config/opencode/pstack-models.md" = { source = "agents/opencode/pstack-models.md", mode = "symlink" }
+
+# B. symlink-each (8)
+"~/.config/fish" = { source = "config/fish", mode = "symlink-each" }
+"~/.config/nvim" = { source = "config/nvim", mode = "symlink-each" }
+"~/.config/rex" = { source = "config/rex", mode = "symlink-each" }
+"~/.config/zed" = { source = "config/zed", mode = "symlink-each" }
+"~/.config/helix" = { source = "config/helix", mode = "symlink-each" }
+"~/.config/bat" = { source = "config/bat", mode = "symlink-each" }
+"~/.config/glow" = { source = "config/glow", mode = "symlink-each" }
+"~/.local/bin" = { source = "bin", mode = "symlink-each" }
+
+# C. template (1)
+"~/.codex/AGENTS.md" = { source = "agents/codex/AGENTS.md.tmpl", mode = "template" }
+
+# D. merge (5)
+"~/.claude/settings.json/base" = { source = "agents/claude/settings.json", merge = true, format = "json" }
+"~/.codex/config.toml/base" = { source = "agents/codex/config.toml", merge = true, format = "toml" }
+"~/.gemini/antigravity-cli/settings.json/base" = { source = "agents/antigravity/settings.json", merge = true, format = "json" }
+"~/.gemini/config/mcp_config.json/base" = { source = "agents/antigravity/mcp_config.json", merge = true, format = "json" }
+"~/.config/opencode/cli.json/base" = { source = "agents/opencode/cli.json", merge = true, format = "json" }
+
+# E. block (1)
+"~/.ssh/config/macos-keychain" = { block = """
+Host *
+  IgnoreUnknown UseKeychain
+  AddKeysToAgent yes
+  UseKeychain yes
+""" }

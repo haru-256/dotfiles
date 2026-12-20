@@ -1,0 +1,6 @@
+.DS_Store
+mise.local.toml
+*.bak
+*.backup
+node_modules/
+config/karabiner/automatic_backups/

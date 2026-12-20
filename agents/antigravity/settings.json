@@ -1,0 +1,11 @@
+{
+  "allowNonWorkspaceAccess": true,
+  "colorScheme": "dark",
+  "statusLine": {
+    "command": "~/.gemini/antigravity-cli/statusline.sh",
+    "padding": 1,
+    "timeoutMs": 1000,
+    "type": "command",
+    "updateIntervalMs": 500
+  }
+}

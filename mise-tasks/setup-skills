@@ -1,0 +1,72 @@
+#!/bin/sh
+#MISE description="Install external agent skills from agents/skills.tsv"
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+MANIFEST="$ROOT/agents/skills.tsv"
+LOCK_FILE="$HOME/.agents/.skill-lock.json"
+
+[ -r "$MANIFEST" ] || {
+  printf '%s\n' "setup-skills: manifest not found: $MANIFEST" >&2
+  exit 1
+}
+
+command -v npx >/dev/null 2>&1 || {
+  printf '%s\n' "setup-skills: npx not found in PATH" >&2
+  exit 1
+}
+
+HAS_JQ=0
+if command -v jq >/dev/null 2>&1; then
+  HAS_JQ=1
+fi
+
+skill_ready() {
+  repo=$1
+  skill=$2
+
+  # npx skills places universal skills (Codex / OpenCode) in ~/.agents/skills
+  # and symlinks them into Claude Code (~/.claude/skills) and Antigravity (~/.gemini/config/skills).
+  [ -r "$HOME/.agents/skills/$skill/SKILL.md" ] || return 1
+  [ -r "$HOME/.claude/skills/$skill/SKILL.md" ] || return 1
+  [ -r "$HOME/.gemini/config/skills/$skill/SKILL.md" ] || return 1
+
+  [ -r "$LOCK_FILE" ] || return 1
+  if [ "$HAS_JQ" -eq 1 ]; then
+    recorded=$(jq -r --arg s "$skill" '.skills[$s].source // ""' "$LOCK_FILE" 2>/dev/null || true)
+    [ "$recorded" = "$repo" ] || return 1
+  fi
+  return 0
+}
+
+# Collect distinct repositories preserving manifest order.
+repos=$(awk -F '\t' '
+  /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+  NF >= 2 {
+    if (!seen[$1]++) print $1
+  }
+' "$MANIFEST")
+
+for repo in $repos; do
+  skills=$(awk -F '\t' -v target="$repo" '
+    /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+    NF >= 2 && $1 == target { print $2 }
+  ' "$MANIFEST")
+
+  missing=0
+  set --
+  for skill in $skills; do
+    set -- "$@" --skill "$skill"
+    if ! skill_ready "$repo" "$skill"; then
+      missing=1
+    fi
+  done
+
+  if [ "$missing" -eq 0 ]; then
+    printf '[setup-skills] skip %s (all skills installed)\n' "$repo"
+    continue
+  fi
+
+  printf '[setup-skills] install %s\n' "$repo"
+  npx -y skills add "$repo" "$@" -g -a claude-code -a codex -a opencode -a antigravity -y </dev/null
+done

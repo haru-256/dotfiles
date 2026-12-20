@@ -1,0 +1,50 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "~/.config/opencode/pstack-models.md"
+  ],
+  "providers": {
+    "opencode-go": {
+      "models": {
+        "glm-5.3-flash": {
+          "variants": [
+            { "id": "build", "settings": { "reasoningEffort": "high" } }
+          ]
+        }
+      }
+    }
+  },
+  "agents": {
+    "build": { "model": "opencode-go/glm-5.3-flash#build" }
+  },
+  "permissions": [
+    // まずすべてを許可
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" }, // 破壊的コマンドは禁止
+    { "action": "shell", "resource": "sudo *", "effect": "ask" }, // sudo系は都度確認
+    { "action": "external_directory", "resource": "*", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    { "action": "websearch", "resource": "*", "effect": "allow" },
+    { "action": "question", "resource": "*", "effect": "allow" },
+    { "action": "skill", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+    { "action": "subagent", "resource": "*", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" }
+  ],
+  "mcp": {
+    // ドキュメント検索
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      }
+    }
+  },
+  "plugins": [
+    "superpowers@git+https://github.com/obra/superpowers.git",
+    "github:ayghri/i-have-adhd",
+    "github:michael-denyer/pstack-claude#main"
+  ]
+}

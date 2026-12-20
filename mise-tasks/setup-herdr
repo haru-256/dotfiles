@@ -1,0 +1,13 @@
+#!/bin/sh
+#MISE description="Install herdr integrations for Claude, Codex, OpenCode, and Antigravity CLI"
+set -eu
+
+command -v herdr >/dev/null 2>&1 || {
+  printf '%s\n' "setup-herdr: herdr not found in PATH" >&2
+  exit 1
+}
+
+for target in claude codex opencode antigravity-cli; do
+  printf '[setup-herdr] install %s\n' "$target"
+  herdr integration install "$target"
+done

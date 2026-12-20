@@ -1,0 +1,298 @@
+#!/bin/sh
+#MISE description="Install Claude, Codex, and Antigravity plugins from agents/plugins.tsv"
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+MANIFEST="$ROOT/agents/plugins.tsv"
+
+[ -r "$MANIFEST" ] || {
+  printf '%s\n' "setup-plugins: manifest not found: $MANIFEST" >&2
+  exit 1
+}
+
+command -v jq >/dev/null 2>&1 || {
+  printf '%s\n' "setup-plugins: jq not found in PATH" >&2
+  exit 1
+}
+
+TAB=$(printf '\t')
+FAILURES=""
+
+record_failure() {
+  msg=$1
+  printf '[setup-plugins] ERROR: %s\n' "$msg" >&2
+  if [ -z "$FAILURES" ]; then
+    FAILURES=$msg
+  else
+    FAILURES="${FAILURES}
+${msg}"
+  fi
+}
+
+normalize_git_url() {
+  url=$1
+  url=${url%/}
+  url=${url%.git}
+  printf '%s' "$url"
+}
+
+append_csv() {
+  list=$1
+  item=$2
+  case ",$list," in
+    *",$item,"*) printf '%s' "$list" ;;
+    *)
+      if [ -z "$list" ]; then
+        printf '%s' "$item"
+      else
+        printf '%s,%s' "$list" "$item"
+      fi
+      ;;
+  esac
+}
+
+HAS_CLAUDE=0
+CLAUDE_MPS='[]'
+CLAUDE_PLUGINS='[]'
+if command -v claude >/dev/null 2>&1; then
+  HAS_CLAUDE=1
+  if out=$(claude plugin marketplace list --json 2>/dev/null) && printf '%s' "$out" | jq -e 'type == "array"' >/dev/null 2>&1; then
+    CLAUDE_MPS=$out
+  fi
+  if out=$(claude plugin list --json 2>/dev/null) && printf '%s' "$out" | jq -e 'type == "array"' >/dev/null 2>&1; then
+    CLAUDE_PLUGINS=$out
+  fi
+fi
+
+HAS_CODEX=0
+CODEX_MPS='{"marketplaces":[]}'
+if command -v codex >/dev/null 2>&1; then
+  HAS_CODEX=1
+  if out=$(codex plugin marketplace list --json 2>/dev/null) && printf '%s' "$out" | jq -e 'type == "object"' >/dev/null 2>&1; then
+    CODEX_MPS=$out
+  fi
+fi
+
+HAS_AGY=0
+AGY_PLUGINS='[]'
+if command -v agy >/dev/null 2>&1; then
+  HAS_AGY=1
+  if out=$(agy plugin list --json 2>/dev/null) && printf '%s' "$out" | jq -e 'type == "array"' >/dev/null 2>&1; then
+    AGY_PLUGINS=$out
+  fi
+fi
+
+claude_mp_status() {
+  mp=$1
+  expected=$2
+  actual=$(printf '%s' "$CLAUDE_MPS" | jq -r --arg mp "$mp" '
+    (.[] | select(.name == $mp) | .repo // .url // .path // "") // ""
+  ' | head -n 1)
+  if [ -z "$actual" ]; then
+    printf 'missing'
+  elif [ "$expected" = "-" ] || [ "$actual" = "$expected" ]; then
+    printf 'match'
+  else
+    printf 'mismatch:%s' "$actual"
+  fi
+}
+
+claude_plugin_state() {
+  id=$1
+  printf '%s' "$CLAUDE_PLUGINS" | jq -r --arg id "$id" '
+    ([.[] | select(.id == $id and .scope == "user")][0]) as $p |
+    if $p == null then "missing"
+    elif $p.enabled == true then "enabled"
+    else "disabled"
+    end
+  '
+}
+
+codex_mp_status() {
+  mp=$1
+  expected=$2
+  found=$(printf '%s' "$CODEX_MPS" | jq -r --arg mp "$mp" '
+    ([.marketplaces[]? | select(.name == $mp)][0]) // empty
+  ')
+  if [ -z "$found" ]; then
+    printf 'missing'
+    return 0
+  fi
+  if [ "$expected" = "-" ]; then
+    printf 'match'
+    return 0
+  fi
+  actual=$(printf '%s' "$found" | jq -r '.marketplaceSource.source // ""')
+  norm_actual=$(normalize_git_url "$actual")
+  norm_expected=$(normalize_git_url "$expected")
+  if [ "$norm_actual" = "$norm_expected" ]; then
+    printf 'match'
+  else
+    printf 'mismatch:%s' "$actual"
+  fi
+}
+
+codex_plugin_installed_enabled() {
+  mp=$1
+  id=$2
+  out=$(codex plugin list -m "$mp" --json </dev/null 2>/dev/null) || return 1
+  printf '%s' "$out" | jq -e --arg id "$id" '
+    any(.installed[]?; .pluginId == $id and .installed == true and .enabled == true)
+  ' >/dev/null 2>&1
+}
+
+agy_plugin_state() {
+  plugin=$1
+  printf '%s' "$AGY_PLUGINS" | jq -r --arg name "$plugin" '
+    ([.[] | select(.name == $name)][0]) as $p |
+    if $p == null then "missing"
+    elif $p.enabled == true then "enabled"
+    else "disabled"
+    end
+  '
+}
+
+MISSING_PSTACK=""
+
+while IFS="$TAB" read -r harness installer plugin marketplace source _extra <&3; do
+  case $harness in
+    ''|'#'*) continue ;;
+  esac
+
+  case $harness in
+    claude)
+      if [ "$HAS_CLAUDE" -eq 0 ]; then
+        record_failure "claude CLI not found ($plugin)"
+        continue
+      fi
+      id="${plugin}@${marketplace}"
+      mp_state=$(claude_mp_status "$marketplace" "$source")
+      case $mp_state in
+        mismatch:*)
+          record_failure "claude marketplace '$marketplace' points to '${mp_state#mismatch:}' instead of '$source'"
+          continue
+          ;;
+      esac
+
+      p_state=$(claude_plugin_state "$id")
+      if [ "$installer" = "open-pstack" ]; then
+        if [ "$mp_state" = "match" ] && [ "$p_state" = "enabled" ]; then
+          printf '[setup-plugins] skip claude %s (already enabled)\n' "$id"
+        elif [ "$mp_state" = "match" ] && [ "$p_state" = "disabled" ]; then
+          printf '[setup-plugins] enable claude %s\n' "$id"
+          claude plugin enable "$id" -s user </dev/null || record_failure "claude plugin enable $id"
+        else
+          MISSING_PSTACK=$(append_csv "$MISSING_PSTACK" "claude")
+        fi
+        continue
+      fi
+
+      if [ "$p_state" = "enabled" ]; then
+        printf '[setup-plugins] skip claude %s (already enabled)\n' "$id"
+      elif [ "$p_state" = "disabled" ]; then
+        printf '[setup-plugins] enable claude %s\n' "$id"
+        claude plugin enable "$id" -s user </dev/null || record_failure "claude plugin enable $id"
+      else
+        if [ "$marketplace" = "claude-plugins-official" ]; then
+          printf '[setup-plugins] install claude %s\n' "$id"
+          claude plugin install "$id" -s user </dev/null || record_failure "claude plugin install $id"
+        else
+          printf '[setup-plugins] install claude %s (marketplace: %s)\n' "$plugin" "$source"
+          claude plugin install "$plugin" --marketplace "$source" -s user </dev/null || record_failure "claude plugin install $plugin --marketplace $source"
+        fi
+      fi
+      ;;
+
+    codex)
+      if [ "$HAS_CODEX" -eq 0 ]; then
+        record_failure "codex CLI not found ($plugin)"
+        continue
+      fi
+      id="${plugin}@${marketplace}"
+      mp_state=$(codex_mp_status "$marketplace" "$source")
+      case $mp_state in
+        mismatch:*)
+          record_failure "codex marketplace '$marketplace' points to '${mp_state#mismatch:}' instead of '$source'"
+          continue
+          ;;
+      esac
+
+      if [ "$installer" = "open-pstack" ]; then
+        if [ "$mp_state" = "match" ] && codex_plugin_installed_enabled "$marketplace" "$id"; then
+          printf '[setup-plugins] skip codex %s (already enabled)\n' "$id"
+        else
+          MISSING_PSTACK=$(append_csv "$MISSING_PSTACK" "codex")
+        fi
+        continue
+      fi
+
+      if [ "$mp_state" = "missing" ] && [ "$source" != "-" ]; then
+        printf '[setup-plugins] add codex marketplace %s (%s)\n' "$marketplace" "$source"
+        if codex plugin marketplace add "$source" </dev/null; then
+          if out=$(codex plugin marketplace list --json </dev/null 2>/dev/null) && printf '%s' "$out" | jq -e 'type == "object"' >/dev/null 2>&1; then
+            CODEX_MPS=$out
+          fi
+        else
+          record_failure "codex plugin marketplace add $source"
+          continue
+        fi
+      fi
+
+      if codex_plugin_installed_enabled "$marketplace" "$id"; then
+        printf '[setup-plugins] skip codex %s (already enabled)\n' "$id"
+      else
+        printf '[setup-plugins] install codex %s\n' "$id"
+        codex plugin add "$id" </dev/null || record_failure "codex plugin add $id"
+      fi
+      ;;
+
+    agy)
+      if [ "$HAS_AGY" -eq 0 ]; then
+        record_failure "agy CLI not found ($plugin)"
+        continue
+      fi
+      p_state=$(agy_plugin_state "$plugin")
+      if [ "$installer" = "open-pstack" ]; then
+        if [ "$p_state" = "enabled" ]; then
+          printf '[setup-plugins] skip agy %s (already enabled)\n' "$plugin"
+        elif [ "$p_state" = "disabled" ]; then
+          printf '[setup-plugins] enable agy %s\n' "$plugin"
+          agy plugin enable "$plugin" </dev/null || record_failure "agy plugin enable $plugin"
+        else
+          MISSING_PSTACK=$(append_csv "$MISSING_PSTACK" "agy")
+        fi
+        continue
+      fi
+
+      if [ "$p_state" = "enabled" ]; then
+        printf '[setup-plugins] skip agy %s (already enabled)\n' "$plugin"
+      elif [ "$p_state" = "disabled" ]; then
+        printf '[setup-plugins] enable agy %s\n' "$plugin"
+        agy plugin enable "$plugin" </dev/null || record_failure "agy plugin enable $plugin"
+      else
+        printf '[setup-plugins] install agy %s (%s)\n' "$plugin" "$source"
+        agy plugin install "$source" </dev/null || record_failure "agy plugin install $source"
+      fi
+      ;;
+
+    *)
+      record_failure "unknown harness '$harness' in $MANIFEST"
+      ;;
+  esac
+done 3<"$MANIFEST"
+
+if [ -n "$MISSING_PSTACK" ]; then
+  if command -v open-pstack >/dev/null 2>&1; then
+    printf '[setup-plugins] install pstack via open-pstack --only %s --yes\n' "$MISSING_PSTACK"
+    open-pstack --only "$MISSING_PSTACK" --yes </dev/null || record_failure "open-pstack --only $MISSING_PSTACK --yes"
+  else
+    record_failure "open-pstack not found in PATH (needed for: $MISSING_PSTACK)"
+  fi
+fi
+
+if [ -n "$FAILURES" ]; then
+  printf '\n[setup-plugins] Some plugin steps failed:\n' >&2
+  printf '%s\n' "$FAILURES" | sed 's/^/  - /' >&2
+  printf 'Log in to each agent CLI and re-run: mise run setup-plugins\n' >&2
+  exit 1
+fi

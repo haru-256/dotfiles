@@ -1,0 +1,12 @@
+#!/bin/sh
+#MISE description="Run post-bootstrap setup tasks that do not require agent login"
+set -eu
+
+TASK_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+"$TASK_DIR/setup-tools"
+"$TASK_DIR/../bin/setup-rex"
+rex terminfo setup
+rex skill setup
+"$TASK_DIR/setup-herdr"
+"$TASK_DIR/setup-skills"

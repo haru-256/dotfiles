@@ -1,0 +1,15 @@
+# harness<TAB>installer<TAB>plugin<TAB>marketplace<TAB>source
+# Claude / Codex / Antigravity のプラグイン宣言正本（OpenCode は agents/opencode/opencode.json で宣言）
+# source が "-" の場合は組み込み・公式マーケットプレイスまたは open-pstack 既定ソースを示す
+claude	cli	superpowers	claude-plugins-official	anthropics/claude-plugins-official
+claude	cli	notion	claude-plugins-official	anthropics/claude-plugins-official
+claude	cli	ponytail	ponytail	DietrichGebert/ponytail
+claude	cli	i-have-adhd	i-have-adhd	ayghri/i-have-adhd
+claude	open-pstack	pstack	pstack-claude	michael-denyer/pstack-claude
+codex	cli	superpowers	openai-curated	-
+codex	cli	ponytail	ponytail	https://github.com/DietrichGebert/ponytail.git
+codex	cli	i-have-adhd	i-have-adhd	https://github.com/ayghri/i-have-adhd.git
+codex	open-pstack	pstack	pstack-claude	https://github.com/michael-denyer/pstack-claude.git
+agy	cli	ponytail	-	https://github.com/DietrichGebert/ponytail
+agy	cli	i-have-adhd	-	https://github.com/ayghri/i-have-adhd
+agy	open-pstack	pstack	-	-

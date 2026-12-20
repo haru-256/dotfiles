@@ -1,0 +1,15 @@
+#!/bin/sh
+#MISE description="Build bat theme cache and enforce ~/.ssh permissions"
+set -eu
+
+if command -v bat >/dev/null 2>&1; then
+  bat cache --build
+fi
+
+if [ -d "$HOME/.ssh" ]; then
+  chmod 700 "$HOME/.ssh"
+fi
+
+if [ -f "$HOME/.ssh/config" ]; then
+  chmod 600 "$HOME/.ssh/config"
+fi

@@ -1,0 +1,299 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "ui_font_weight": 400.0,
+  "buffer_font_weight": 400.0,
+  "cli_default_open_behavior": "new_window",
+  "outline_panel": {
+    "dock": "right"
+  },
+  "collaboration_panel": {
+    "dock": "right"
+  },
+  "git_panel": {
+    "dock": "right"
+  },
+  "diff_view_style": "split",
+  "semantic_tokens": "combined",
+  "agent_servers": {
+    "antigravity-acp": {
+      "default_config_options": {
+        "mode": "yolo",
+        "model": "gemini-4-neon"
+      },
+      "favorite_config_option_values": {
+        "mode": [
+          "yolo"
+        ],
+        "model": [
+          "gemini-4-neon"
+        ]
+      },
+      "type": "registry"
+    },
+    "cursor": {
+      "favorite_config_option_values": {
+        "model": ["grok-4.5", "composer-2.5", "grok-4.6"]
+      },
+      "default_config_options": {
+        "mode": "agent",
+        "fast": "false",
+        "model": "grok-4.6",
+        "effort": "high"
+      },
+      "type": "registry"
+    },
+    "cline": {
+      "type": "registry"
+    },
+    "opencode": {
+      "default_config_options": {
+        "effort": "medium",
+        "model": "openai/gpt-5.5"
+      },
+      "favorite_config_option_values": {
+        "model": [
+          "opencode-go/kimi-k2.6",
+          "opencode-go/deepseek-v4-pro/max",
+          "opencode-go/qwen3.6-plus"
+        ]
+      },
+      "type": "registry"
+    },
+    "claude-acp": {
+      "type": "registry"
+    },
+    "github-copilot-cli": {
+      "favorite_config_option_values": {
+        "model": ["gpt-5.4"]
+      },
+      "type": "registry"
+    },
+    "codex-acp": {
+      "default_config_options": {
+        "fast-mode": true,
+        "reasoning_effort": "xhigh",
+        "model": "gpt-6.1-sol",
+        "mode": "agent-full-access"
+      },
+      "type": "registry"
+    },
+    "github-copilot": {
+      "type": "registry"
+    }
+  },
+  "always_treat_brackets_as_autoclosed": true,
+  "colorize_brackets": true,
+  "edit_predictions": {
+    "provider": "copilot",
+    "mode": "eager"
+  },
+  "inlay_hints": {
+    "show_background": false,
+    "enabled": true
+  },
+  "tabs": {
+    "file_icons": true
+  },
+  "agent_buffer_font_size": 13.0,
+  "agent_ui_font_size": 14.0,
+  "agent": {
+    "terminal_init_command": "codex",
+    "single_file_review": true,
+    "dock": "left",
+    "tool_permissions": {
+      "default": "allow"
+    },
+    "profiles": {
+      "ask": {
+        "name": "Ask",
+        "tools": {},
+        "enable_all_context_servers": false,
+        "context_servers": {}
+      }
+    },
+    "inline_assistant_model": {
+      "provider": "copilot_chat",
+      "model": "claude-haiku-4.5"
+    },
+    "use_modifier_to_send": true,
+    "default_profile": "write",
+    "model_parameters": []
+  },
+  "indent_guides": {
+    "background_coloring": "indent_aware",
+    "coloring": "indent_aware"
+  },
+  "ui_font_family": "UDEV Gothic 35NF",
+  "icon_theme": {
+    "mode": "dark",
+    "light": "Catppuccin Mocha",
+    "dark": "Catppuccin Mocha"
+  },
+  "vim_mode": true,
+  "terminal": {
+    "shell": {
+      "program": "/opt/homebrew/bin/fish"
+    },
+    "env": {
+      "Q_NEW_SESSION": "\"1\"",
+      "FIG_NEW_SESSION": "\"1\"",
+      "CW_NEW_SESSION": "\"1\""
+    },
+    "font_size": 13.0,
+    "font_family": "UDEV Gothic 35NF"
+  },
+  "project_panel": {
+    "sort_order": "default",
+    "sort_mode": "directories_first",
+    "hide_gitignore": false,
+    "dock": "right",
+    "auto_fold_dirs": false
+  },
+  "base_keymap": "VSCode",
+  "tab_bar": {
+    "show": false
+  },
+  "sticky_scroll": {
+    "enabled": true
+  },
+  "minimap": {
+    "current_line_highlight": "all",
+    "thumb_border": "left_open",
+    "show": "auto",
+    "thumb": "always"
+  },
+  "cursor_blink": false,
+  "autosave": "on_focus_change",
+  "buffer_font_family": "UDEV Gothic 35NF",
+  "file_types": {
+    "tailwindcss": ["*.css"],
+    "nginx": ["nginx.conf"],
+    "json": ["*.json.golden"],
+    "ini": ["*.cnf"]
+  },
+  "show_edit_predictions": true,
+  "ensure_final_newline_on_save": true,
+  "format_on_save": "on",
+  "soft_wrap": "editor_width",
+  "ui_font_size": 14.5,
+  "buffer_font_size": 13.0,
+  "theme": {
+    "mode": "dark",
+    "light": "Catppuccin Latte",
+    "dark": "Catppuccin Mocha"
+  },
+  // 予約後とコメントだけfont styleを変更
+  // https://dev.to/jakecarpenter/styling-code-syntax-in-zed-3cm8
+  "experimental.theme_overrides": {
+    "syntax": {
+      "keyword": {
+        "font_style": "italic"
+      },
+      "comment": {
+        "font_style": "italic"
+      }
+    }
+  },
+  "lsp": {
+    "oxfmt": {
+      "initialization_options": {
+        "settings": {
+          "fmt.configPath": null
+        }
+      }
+    }
+  },
+  "languages": {
+    "JavaScript": {
+      "format_on_save": "on",
+      "prettier": {
+        "allowed": false
+      },
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        }
+      ]
+    },
+    "TypeScript": {
+      "format_on_save": "on",
+      "prettier": {
+        "allowed": false
+      },
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        }
+      ]
+    },
+    "TSX": {
+      "format_on_save": "on",
+      "prettier": {
+        "allowed": false
+      },
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        }
+      ]
+    },
+    "JSON": {
+      "format_on_save": "on",
+      "prettier": {
+        "allowed": false
+      },
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        }
+      ]
+    },
+    "JSONC": {
+      "format_on_save": "on",
+      "prettier": {
+        "allowed": false
+      },
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        }
+      ]
+    },
+    "CSS": {
+      "format_on_save": "on",
+      "prettier": {
+        "allowed": false
+      },
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        }
+      ]
+    },
+    "Python": {
+      "language_servers": ["ty", "ruff"]
+    }
+  },
+  "feature_flags": {
+    "notebooks": "on"
+  }
+}
