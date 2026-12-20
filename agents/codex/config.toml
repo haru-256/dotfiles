@@ -57,18 +57,19 @@ pagesFullWidth = false
 [desktop.appearanceLightChromeTheme]
 accent = "#8839ef"
 accentSource = "custom"
-contrast = 80
-ink = "#4c4f69"
+contrast = 70
+ink = "#323550"
 opaqueWindows = true
 surface = "#eff1f5"
 
 [desktop.appearanceLightChromeTheme.fonts]
 code = '"UDEV Gothic NF"'
+ui = '"PlemolJP35 Console NF"'
 
 [desktop.appearanceLightChromeTheme.semanticColors]
 diffAdded = "#40a02b"
 diffRemoved = "#d20f39"
-skill = "#8839ef"
+skill = "#924ff7"
 
 [desktop.appearanceDarkChromeTheme]
 accent = "#cba6f7"
