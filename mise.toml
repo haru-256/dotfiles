@@ -204,7 +204,8 @@ ShowAMPM = true
 # C. template (1)
 "~/.codex/AGENTS.md" = { source = "agents/codex/AGENTS.md.tmpl", mode = "template" }
 
-# D. merge (7)
+# D. merge (8)
+"~/.t3/userdata/desktop-settings.json/base" = { source = "config/t3-code/desktop-settings.json", merge = true, format = "json" }
 "~/.t3/userdata/settings.json/base" = { source = "config/t3-code/settings.json", merge = true, format = "json" }
 "~/.t3/userdata/client-settings.json/base" = { source = "config/t3-code/client-settings.json", merge = true, format = "json" }
 "~/.claude/settings.json/base" = { source = "agents/claude/settings.json", merge = true, format = "json" }

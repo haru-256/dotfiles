@@ -165,12 +165,14 @@ mise dot status --missing
 T3 Code を終了し、[`config/t3-code/`](config/t3-code/) の JSON を編集してから適用する。
 
 ```sh
-mise dot apply ~/.t3/userdata/{settings,client-settings,keybindings}.json
+mise dot apply ~/.t3/userdata/{settings,client-settings,desktop-settings,keybindings}.json
 ```
 
 `keybindings.json` はシンボリックリンクで配置する。T3 Code でキーバインドを変更すると、リポジトリ内のファイルにも反映される。
 
-`settings.json` と `client-settings.json` は管理対象の項目だけをマージする。アプリ内での変更を残す場合は、適用前に必要な項目だけを転記する。実機の `settings.json` には接続先やパスワードの設定も含まれるため、丸ごとコピーしない。
+ほかの3ファイルは管理対象の項目だけをマージする。サイドバーの行構成とスレッド詳細の表示順は `client-settings.json` に記載する。`desktop-settings.json` の最大化設定は、ウィンドウの位置とサイズを一度保存した後に有効になる。アプリ内での変更を残す場合は、適用前に必要な項目だけを転記する。実機の `settings.json` には接続先やパスワードの設定も含まれるため、丸ごとコピーしない。
+
+テーマとサイドバーの幅・開閉状態はアプリで手動設定する。現在の配色を再現するには、Open VSX から Catppuccin for VSCode を導入し、OS の外観に合わせてライト時は Latte、ダーク時は Mocha を選ぶ。
 
 ### AI エージェントの設定を更新する
 

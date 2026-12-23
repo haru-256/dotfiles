@@ -51,9 +51,69 @@
   "boringSidebarMultilineRows": false,
   "threadPopoutWindowsEnabled": false,
   "toolCallVisibility": "showAll",
+  "openThreadsAtLastUserMessage": false,
+  "sharedPanelWidth": false,
   "screenReaderAnnouncements": "status",
   "screenReaderWindowTitle": false,
   "threadDetailsUsageEnabled": false,
+  "threadDetailsItems": {
+    "environment": true,
+    "workspace": true,
+    "openIn": true,
+    "scripts": true,
+    "branch": true,
+    "gitActions": false,
+    "repositories": true,
+    "changes": true,
+    "servers": true,
+    "automations": true,
+    "lineage": true,
+    "sideChats": true,
+    "tasks": false,
+    "usage": false,
+    "context": false,
+    "machineLoad": false
+  },
+  "threadDetailsOrder": [
+    "environment",
+    "workspace",
+    "openIn",
+    "scripts",
+    "branch",
+    "git",
+    "repositories",
+    "servers",
+    "automations",
+    "relationships",
+    "tasks",
+    "usage",
+    "context",
+    "machineLoad"
+  ],
+  "sidebarRowLayout": {
+    "top": [
+      "projectIcon",
+      "projectName",
+      "spacer",
+      "time"
+    ],
+    "middle": [
+      "title"
+    ],
+    "bottom": [
+      "environment:wide",
+      "spacer",
+      "terminals",
+      "subagents",
+      "pullRequest",
+      "issues",
+      "agents"
+    ],
+    "hidden": [
+      "branch:wide"
+    ]
+  },
+  "sidebarThreadGroupTint": false,
   "sidebarWorkingShelfEnabled": false,
   "sidebarProjectGroupingMode": "repository",
   "sidebarProjectSortOrder": "updated_at",
