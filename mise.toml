@@ -166,7 +166,8 @@ ShowDayOfWeek = true
 ShowAMPM = true
 
 [dotfiles]
-# A. symlink (24)
+# A. symlink (23)
+"~/.t3/userdata/keybindings.json" = { source = "config/t3-code/keybindings.json", mode = "symlink" }
 "~/.config/mise/config.toml" = { source = "config/mise/config.toml", mode = "symlink" }
 "~/.gitconfig" = { source = "config/git/gitconfig", mode = "symlink" }
 "~/.config/git/catppuccin.gitconfig" = { source = "config/git/catppuccin.gitconfig", mode = "symlink" }
@@ -203,7 +204,9 @@ ShowAMPM = true
 # C. template (1)
 "~/.codex/AGENTS.md" = { source = "agents/codex/AGENTS.md.tmpl", mode = "template" }
 
-# D. merge (5)
+# D. merge (7)
+"~/.t3/userdata/settings.json/base" = { source = "config/t3-code/settings.json", merge = true, format = "json" }
+"~/.t3/userdata/client-settings.json/base" = { source = "config/t3-code/client-settings.json", merge = true, format = "json" }
 "~/.claude/settings.json/base" = { source = "agents/claude/settings.json", merge = true, format = "json" }
 "~/.codex/config.toml/base" = { source = "agents/codex/config.toml", merge = true, format = "toml" }
 "~/.gemini/antigravity-cli/settings.json/base" = { source = "agents/antigravity/settings.json", merge = true, format = "json" }

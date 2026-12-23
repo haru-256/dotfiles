@@ -16,6 +16,7 @@ Apple Silicon 搭載の Mac に、Fish と開発ツール、AI エージェン�
 │   ├── fish/             # config.fish, conf.d/10-mise.fish, functions/（Fisher なし）
 │   ├── git/              # gitconfig, catppuccin.gitconfig
 │   ├── rex/              # init.lua、Catppuccin Mocha / Latte
+│   ├── t3-code/          # モデル、表示設定、キーバインド
 │   ├── karabiner/        # ディレクトリ単位で symlink
 │   ├── nvim/             # init.lua, stylua.toml, lua/
 │   ├── tmux/tmux.conf    # XDG 配置・TPM なし・3 プラグイン直接読み込み
@@ -158,6 +159,18 @@ git diff -- config/mise/config.toml
 mise dot apply
 mise dot status --missing
 ```
+
+### T3 Code の設定を更新する
+
+T3 Code を終了し、[`config/t3-code/`](config/t3-code/) の JSON を編集してから適用する。
+
+```sh
+mise dot apply ~/.t3/userdata/{settings,client-settings,keybindings}.json
+```
+
+`keybindings.json` はシンボリックリンクで配置する。T3 Code でキーバインドを変更すると、リポジトリ内のファイルにも反映される。
+
+`settings.json` と `client-settings.json` は管理対象の項目だけをマージする。アプリ内での変更を残す場合は、適用前に必要な項目だけを転記する。実機の `settings.json` には接続先やパスワードの設定も含まれるため、丸ごとコピーしない。
 
 ### AI エージェントの設定を更新する
 
