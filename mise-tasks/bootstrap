@@ -28,3 +28,4 @@ else
   printf '%s\n' "[bootstrap] skip Rex setup (rex not found in PATH)"
 fi
 "$TASK_DIR/setup-skills"
+"$TASK_DIR/setup-nexus"

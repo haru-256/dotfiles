@@ -1,3 +1,7 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/haru256/.docker/bin"
+# End of Docker Desktop section.
+
 # macOS 標準の /usr/bin/curl は古い CA を見るため Homebrew 版 curl を使う（keg-only）
 # https://emudhra.com/en/faq/request-ca-certificate-ssl-tls-emudhra
 fish_add_path -g /opt/homebrew/opt/curl/bin

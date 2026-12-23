@@ -1,0 +1,17 @@
+#!/bin/sh
+#MISE description="Install Fireworks Nexus CLI if missing"
+set -eu
+
+if command -v nexus >/dev/null 2>&1 ||
+   { [ -f "$HOME/.local/bin/nexus" ] && [ -x "$HOME/.local/bin/nexus" ]; }; then
+  exit 0
+fi
+
+installer=$(mktemp)
+trap 'rm -f "$installer"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+curl -fsSL https://nexus.fireworks.ai/install.sh -o "$installer"
+bash < "$installer"

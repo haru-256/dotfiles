@@ -30,9 +30,9 @@ Apple Silicon 搭載の Mac に、Fish と開発ツール、AI エージェン�
 │   ├── antigravity/      # settings.json, mcp_config.json, pstack-models.md, statusline.sh
 │   └── opencode/         # opencode.json, cli.json, pstack-models.md
 ├── bin/                  # git-aicommit, git-merged-branch-cleanup（Bash）、setup-rex（Python 3）
-├── mise-tasks/           # bootstrap, setup-tools, setup-plugins, setup-skills
+├── mise-tasks/           # bootstrap, setup-tools, setup-plugins, setup-skills, setup-nexus
 ├── docs/design.md        # 設計判断とその背景
-├── tests/                # statusline、Git のブランチ削除、OpenCode 設定、setup-plugins / setup-skills のテスト
+├── tests/                # statusline、Git のブランチ削除、OpenCode 設定、setup-plugins / setup-skills / setup-nexus のテスト
 └── .github/workflows/    # ci.yml（構文チェック・stylua・tests を ubuntu-slim で実行）
 ```
 
@@ -90,6 +90,8 @@ Apple Silicon 搭載の Mac を想定する。最初の `mise bootstrap --skip t
    mise bootstrap
    ```
 
+   Fireworks Nexus CLI が未導入なら、[公式インストーラー](https://docs.fireworks.ai/nexus/quickstart)で導入する。単独で導入する場合は `mise run setup-nexus` を実行する。
+
    完了してプロンプトが返ったあと（`mise activate fish` による `PATH` 更新後）、主要ツールの疎通を確認する。
 
    ```sh
@@ -115,9 +117,9 @@ Apple Silicon 搭載の Mac を想定する。最初の `mise bootstrap --skip t
 - [ ] **Karabiner-Elements**: ドライバ許可とシステム設定「入力監視」の許可
 - [ ] **AltTab**: システム設定「アクセシビリティ」と「画面収録」の許可
 - [ ] **Cloudflare WARP**: ネットワーク拡張機能の許可
-- [ ] **Docker Desktop**: 特権ヘルパーを許可し、CLI のインストール先を **System** に設定（`config.fish` への自動追記を防ぐため）
 - [ ] **azookey / mozkey**: ログアウト／再ログイン後、システム設定「キーボード → テキスト入力」から入力ソースを追加
 - [ ] **Codex**: `/hooks` で `pstack`・`ponytail`・`Rex` の hook を信頼登録
+- [ ] **Fireworks Nexus CLI**: `nexus login` でログイン
 - [ ] **Claude Notion plugin**: 初回利用時に OAuth 認証を完了
 
 ## 更新手順
@@ -130,6 +132,7 @@ Apple Silicon 搭載の Mac を想定する。最初の `mise bootstrap --skip t
 | --- | --- |
 | mise 本体 | `~/.local/bin/mise self-update` |
 | Homebrew の Formulae と Casks | `mise bootstrap packages upgrade` |
+| Fireworks Nexus CLI | `nexus update` |
 | インストール済みの外部スキル | `npx -y skills update` |
 
 mise 管理のツールは、まず更新候補を確認する。
