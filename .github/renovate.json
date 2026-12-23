@@ -1,0 +1,22 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": ["mise", "github-actions"],
+  "timezone": "Asia/Tokyo",
+  "schedule": ["* 0-5 * * 1"],
+  "dependencyDashboard": { "enabled": true },
+  "automerge": false,
+  "separateMajorMinor": true,
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "weekly minor and patch updates"
+    },
+    {
+      "description": "Cloud SDK 用の Python 3.12 は mise の bump = false に合わせて固定する",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["python"],
+      "matchCurrentValue": "3.12",
+      "enabled": false
+    }
+  ]
+}
