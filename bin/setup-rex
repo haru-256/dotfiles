@@ -19,6 +19,7 @@ settings = {
     "usesPaneGlass": ("-bool", True),
     "prefersSampledPaneRim": ("-bool", True),
     "terminalSelectionRoundedCorners": ("-bool", True),
+    "terminalCopyOnSelect": ("-bool", True),
 }
 
 # Rex はカスタムテーマの配列を plist の Data 型に JSON で保存する。

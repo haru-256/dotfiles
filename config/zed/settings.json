@@ -7,6 +7,13 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "context_servers": {
+    "terraform-context-server": {
+      "enabled": true,
+      "remote": false,
+      "settings": {}
+    }
+  },
   "ui_font_weight": 400.0,
   "buffer_font_weight": 400.0,
   "cli_default_open_behavior": "new_window",
