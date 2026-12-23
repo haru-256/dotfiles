@@ -12,6 +12,7 @@ for dir in /opt/homebrew/share/fish/{completions,vendor_completions.d}
 end
 
 set -gx LANG ja_JP.UTF-8
+set -gx LC_MESSAGES C
 set -gx COLORTERM truecolor
 set -gx HOMEBREW_NO_INSTALL_CLEANUP 1
 
