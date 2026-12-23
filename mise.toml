@@ -84,6 +84,9 @@ url = "https://github.com/tmux-plugins/tmux-battery.git"
 [bootstrap.user]
 login_shell = "/opt/homebrew/bin/fish"
 
+[bootstrap.settings.host]
+hostname = "haru256"
+
 [bootstrap.settings.macos.keyboard]
 press_and_hold = false
 
