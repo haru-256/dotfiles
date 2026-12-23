@@ -5,7 +5,6 @@ return {
   opts = {
     -- Catppuccin Mocha を使う。
     flavour = "mocha",
-    -- Ghostty 側の透過を活かすため、背景を透過させる。
     transparent_background = true,
     -- 各プラグインの UI を catppuccin mocha で統一する。
     integrations = {

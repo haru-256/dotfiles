@@ -2,13 +2,13 @@
 # https://emudhra.com/en/faq/request-ca-certificate-ssl-tls-emudhra
 fish_add_path -g /opt/homebrew/opt/curl/bin
 fish_add_path -g /opt/homebrew/opt/openjdk/bin
+fish_add_path -g $HOME/.docker/bin
 
-# fish completions
-if test -d /opt/homebrew/share/fish/completions
-    set -p fish_complete_path /opt/homebrew/share/fish/completions
-end
-if test -d /opt/homebrew/share/fish/vendor_completions.d
-    set -p fish_complete_path /opt/homebrew/share/fish/vendor_completions.d
+# Homebrew 版 Fish が起動時に登録済みの補完パスはそのまま使う。
+for dir in /opt/homebrew/share/fish/{completions,vendor_completions.d}
+    if test -d "$dir"; and not contains -- "$dir" $fish_complete_path
+        set -p fish_complete_path "$dir"
+    end
 end
 
 set -gx LANG ja_JP.UTF-8
@@ -68,7 +68,5 @@ if status is-interactive
     if type -q glow
         alias md="glow -p -"
     end
-    alias snowsql="/Applications/SnowSQL.app/Contents/MacOS/snowsql"
-    alias cdr="cd (git rev-parse --show-toplevel)"
     alias oc="OPENCODE_ENABLE_EXA=1 opencode"
 end

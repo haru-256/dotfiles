@@ -6,6 +6,10 @@ TASK_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 "$TASK_DIR/setup-tools"
 
+# 暗い場所でもキーボードのバックライトが点灯しないようにする。
+mac-brightnessctl -a 0
+mac-brightnessctl 0
+
 # Raycast 用に Spotlight の ⌘Space（ID 64）だけを無効化する。
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 '
 <dict>

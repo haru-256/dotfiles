@@ -12,6 +12,8 @@ settings = {
     "terminalFontName": ("-string", "UDEV Gothic 35NF"),
     "terminalFontPointSize": ("-float", 14.0),
     "terminalFontSmoothing": ("-bool", True),
+    "terminalCursorBlinkUsesCustomInterval": ("-bool", False),
+    "terminalCursorBlinkIntervalMilliseconds": ("-int", 0),
     "appearance": ("-string", "dark"),
     "interfaceStyle": ("-string", "blendTheme"),
     "usesPaneGlass": ("-bool", True),

@@ -4,9 +4,10 @@ homebrew_metadata = false
 [bootstrap.brew.taps]
 "kdash-rs/kdash" = "https://github.com/kdash-rs/homebrew-kdash.git"
 "haru-256/tap" = "https://github.com/haru-256/homebrew-tap.git"
+"rakalex/mac-brightnessctl" = "https://github.com/rakalex/homebrew-mac-brightnessctl.git"
 
 [bootstrap.packages]
-# Brew Formulae (27)
+# Brew Formulae (28)
 "brew:bat" = "latest"
 "brew:ca-certificates" = "latest"
 "brew:coreutils" = "latest"
@@ -34,8 +35,9 @@ homebrew_metadata = false
 "brew:yazi" = "latest"
 "brew:zoxide" = "latest"
 "brew:kdash-rs/kdash/kdash" = "latest"
+"brew:rakalex/mac-brightnessctl/mac-brightnessctl" = "latest"
 
-# Brew Casks (34)
+# Brew Casks (32)
 "brew-cask:alt-tab" = "latest"
 "brew-cask:appcleaner" = "latest"
 "brew-cask:azookey" = "latest"
@@ -43,7 +45,6 @@ homebrew_metadata = false
 "brew-cask:chatgpt" = "latest"
 "brew-cask:claude" = "latest"
 "brew-cask:cloudflare-warp" = "latest"
-"brew-cask:codex-app" = "latest"
 "brew-cask:codexbar" = "latest"
 "brew-cask:discord" = "latest"
 "brew-cask:docker-desktop" = "latest"
@@ -53,7 +54,6 @@ homebrew_metadata = false
 "brew-cask:font-plemol-jp-nf" = "latest"
 "brew-cask:font-symbols-only-nerd-font" = "latest"
 "brew-cask:font-udev-gothic-nf" = "latest"
-"brew-cask:ghostty" = "latest"
 "brew-cask:google-chrome" = "latest"
 "brew-cask:google-drive" = "latest"
 "brew-cask:haru-256/tap/mozkey" = "latest"
@@ -147,8 +147,6 @@ ShowAMPM = true
 "~/.config/mise/config.toml" = { source = "config/mise/config.toml", mode = "symlink" }
 "~/.gitconfig" = { source = "config/git/gitconfig", mode = "symlink" }
 "~/.config/git/catppuccin.gitconfig" = { source = "config/git/catppuccin.gitconfig", mode = "symlink" }
-"~/.config/ghostty/config" = { source = "config/ghostty/config", mode = "symlink" }
-"~/.config/herdr/config.toml" = { source = "config/herdr/config.toml", mode = "symlink" }
 "~/.config/karabiner" = { source = "config/karabiner", mode = "symlink" }
 "~/.config/tmux/tmux.conf" = { source = "config/tmux/tmux.conf", mode = "symlink" }
 "~/.config/zellij/config.kdl" = { source = "config/zellij/config.kdl", mode = "symlink" }

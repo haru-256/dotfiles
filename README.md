@@ -19,7 +19,7 @@ Apple Silicon 搭載の Mac に、Fish と開発ツール、AI エージェン�
 │   ├── karabiner/        # ディレクトリ単位で symlink
 │   ├── nvim/             # init.lua, stylua.toml, lua/
 │   ├── tmux/tmux.conf    # XDG 配置・TPM なし・3 プラグイン直接読み込み
-│   └── ...               # ghostty, herdr, zed, helix, zellij, starship, direnv, bat, glow
+│   └── ...               # zed, helix, zellij, starship, direnv, bat, glow
 ├── agents/
 │   ├── AGENTS.md         # 全ツール共通ルールのみ
 │   ├── plugins.tsv       # Claude / Codex / Antigravity のプラグイン宣言正本
@@ -38,7 +38,7 @@ Apple Silicon 搭載の Mac に、Fish と開発ツール、AI エージェン�
 
 ## 新しい Mac の初回セットアップ
 
-Apple Silicon 搭載の Mac を想定する。最初の `mise bootstrap --skip tools,task` でログインシェルが Fish に変わり、macOS の設定も適用される。優先言語は英語、日本語の順で、地域は日本になる。
+Apple Silicon 搭載の Mac を想定する。最初の `mise bootstrap --skip tools,task --force-dotfiles` でログインシェルが Fish に変わり、macOS の設定も適用される。優先言語は英語、日本語の順で、地域は日本になる。
 
 1. Xcode Command Line Tools を導入し、ダイアログのインストール完了まで待つ。
 
@@ -63,11 +63,14 @@ Apple Silicon 搭載の Mac を想定する。最初の `mise bootstrap --skip t
 
 4. パッケージを導入し、リポジトリと設定ファイルを配置する。途中で `sudo` と `chsh` のパスワード入力がある。
 
+   `--force-dotfiles` を指定すると、配置先で競合する既存ファイルを上書きする。残したい設定は実行前に退避する。
+
    ```sh
    mise trust
-   mise bootstrap --skip tools,task
+   mise bootstrap --skip tools,task --force-dotfiles
    ```
 
+   - トラックパッドの「軌跡の速さ」や「タップでクリック」が反映されない場合は、macOS からログアウトし、再度ログインする。
    - クリーン環境で先に `--dry-run` を実行したい場合のみ、事前に `mise install ruby@3` を実行する（`haru-256/tap/mozkey` の cask 評価に Ruby 3 以上が必要なため。本番適用時は `mise bootstrap` が自動で互換 Ruby を導入する）。
    - Karabiner-Elements のインストーラがすでに `~/.config/karabiner` を作成していた場合は、既存ディレクトリを退避してから `mise dot apply` を実行し、配置後に Karabiner のユーザーサービスを再起動する。
 
@@ -79,7 +82,7 @@ Apple Silicon 搭載の Mac を想定する。最初の `mise bootstrap --skip t
    mise token github
    ```
 
-6. `[tools]` のツールを導入し、`mise-tasks/bootstrap` で外部スキルなどをセットアップする。
+6. `[tools]` のツールを導入し、`mise-tasks/bootstrap` で外部スキルなどをセットアップする。このとき、内蔵キーボードの輝度の自動調整をオフにし、輝度を 0% に設定してバックライトを消灯する。
 
    ```sh
    mise bootstrap
@@ -112,7 +115,7 @@ Apple Silicon 搭載の Mac を想定する。最初の `mise bootstrap --skip t
 - [ ] **Cloudflare WARP**: ネットワーク拡張機能の許可
 - [ ] **Docker Desktop**: 特権ヘルパーを許可し、CLI のインストール先を **System** に設定（`config.fish` への自動追記を防ぐため）
 - [ ] **azookey / mozkey**: ログアウト／再ログイン後、システム設定「キーボード → テキスト入力」から入力ソースを追加
-- [ ] **Codex**: `/hooks` で `herdr`・`pstack`・`ponytail`・`Rex` の hook を信頼登録
+- [ ] **Codex**: `/hooks` で `pstack`・`ponytail`・`Rex` の hook を信頼登録
 - [ ] **Claude Notion plugin**: 初回利用時に OAuth 認証を完了
 
 ## 更新手順
@@ -171,5 +174,7 @@ mise bootstrap macos defaults status
 mise bootstrap macos defaults apply --dry-run
 mise bootstrap macos defaults apply
 ```
+
+`mise bootstrap macos defaults status` で `set` と表示されても、トラックパッドの「軌跡の速さ」や「タップでクリック」がすぐに反映されないことがある。その場合は macOS からログアウトし、再度ログインする。
 
 Raycast で `⌘Space` を使うため、後段の `mise-tasks/bootstrap` で Spotlight 検索のショートカット（ID 64）を無効にする。上記のコマンドでは変更しない。設定が反映されない場合はログアウトして再ログインする。

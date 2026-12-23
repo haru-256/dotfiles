@@ -5,7 +5,7 @@
 ## 構成
 
 - `mise.toml`: `mise bootstrap` 本体（`packages` / `repos` / `user` / `dotfiles`）。
-- `config/`: 一般ツール設定（`mise`, `fish`, `git`, `ghostty`, `herdr`, `karabiner`, `nvim`, `zed`, `helix`, `tmux`, `zellij`, `starship`, `direnv`, `bat`, `glow`）。
+- `config/`: 一般ツール設定（`mise`, `fish`, `git`, `karabiner`, `nvim`, `zed`, `helix`, `tmux`, `zellij`, `starship`, `direnv`, `bat`, `glow`）。
 - `agents/`: AI エージェント 4 種（`claude`, `codex`, `antigravity`, `opencode`）の設定・共通 `AGENTS.md`・`plugins.tsv`・`skills.tsv`・`themes/`。
 - `bin/`: `~/.local/bin` へ配置する補助コマンド（既存 2 本は Bash）。
 - `mise-tasks/`: `mise bootstrap` 後段タスク（`bootstrap`, `setup-tools`, `setup-plugins`, `setup-skills`）。
