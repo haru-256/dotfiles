@@ -16,13 +16,13 @@ for (const legacyKey of ["agent", "permission", "plugin"]) {
 }
 
 assert.deepEqual(Object.keys(config.agents), ["build"]);
-assert.equal(config.agents.build.model, "opencode-go/glm-5.3-flash#build");
+assert.equal(config.agents.build.model, "opencode-go/deepseek-v4.1-flash#max");
 assert.equal("openai" in config.providers, false);
 
-const buildVariant = config.providers["opencode-go"].models["glm-5.3-flash"].variants.find(
-  (item) => item.id === "build",
+const buildVariant = config.providers["opencode-go"].models["deepseek-v4.1-flash"].variants.find(
+  (item) => item.id === "max",
 );
-assert.equal(buildVariant?.settings?.reasoningEffort, "high");
+assert.equal(buildVariant?.settings?.reasoningEffort, "max");
 
 assert.ok(Array.isArray(config.instructions));
 assert.ok(config.instructions.includes("~/.config/opencode/pstack-models.md"));

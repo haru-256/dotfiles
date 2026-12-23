@@ -5,8 +5,22 @@ set -eu
 TASK_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 "$TASK_DIR/setup-tools"
-"$TASK_DIR/../bin/setup-rex"
-rex terminfo setup
-rex skill setup
-"$TASK_DIR/setup-herdr"
+
+# Raycast 用に Spotlight の ⌘Space（ID 64）だけを無効化する。
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 '
+<dict>
+  <key>enabled</key><false/>
+  <key>value</key><dict>
+    <key>parameters</key><array><integer>65535</integer><integer>49</integer><integer>1048576</integer></array>
+    <key>type</key><string>standard</string>
+  </dict>
+</dict>'
+
+if command -v rex >/dev/null 2>&1; then
+  "$TASK_DIR/../bin/setup-rex"
+  rex terminfo setup
+  rex skill setup
+else
+  printf '%s\n' "[bootstrap] skip Rex setup (rex not found in PATH)"
+fi
 "$TASK_DIR/setup-skills"

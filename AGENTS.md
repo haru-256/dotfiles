@@ -8,8 +8,8 @@
 - `config/`: 一般ツール設定（`mise`, `fish`, `git`, `ghostty`, `herdr`, `karabiner`, `nvim`, `zed`, `helix`, `tmux`, `zellij`, `starship`, `direnv`, `bat`, `glow`）。
 - `agents/`: AI エージェント 4 種（`claude`, `codex`, `antigravity`, `opencode`）の設定・共通 `AGENTS.md`・`plugins.tsv`・`skills.tsv`・`themes/`。
 - `bin/`: `~/.local/bin` へ配置する補助コマンド（既存 2 本は Bash）。
-- `mise-tasks/`: `mise bootstrap` 後段タスク（`bootstrap`, `setup-tools`, `setup-herdr`, `setup-plugins`, `setup-skills`）。
-- `tests/`: statusline、Git のブランチ削除、OpenCode 設定のテスト。
+- `mise-tasks/`: `mise bootstrap` 後段タスク（`bootstrap`, `setup-tools`, `setup-plugins`, `setup-skills`）。
+- `tests/`: statusline、Git のブランチ削除、OpenCode 設定、`setup-plugins` / `setup-skills` のテスト。
 
 ## 編集規約
 
@@ -32,4 +32,6 @@ sh tests/agy-statusline.sh
 sh tests/claude-statusline.sh
 sh tests/git-merged-branch-cleanup.sh
 sh tests/opencode-v2-config.sh
+sh tests/setup-plugins.sh
+sh tests/setup-skills.sh
 ```

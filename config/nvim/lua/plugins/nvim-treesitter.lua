@@ -7,10 +7,24 @@ return {
   opts = {
     -- 今の設定で使う言語だけを最小限インストールする。
     ensure_installed = {
-      "lua", "python", "vim", "vimdoc", "query",
-      "go", "gomod", "gosum",
-      "bash", "c", "diff", "html", "json", "luadoc", "toml", "yaml",
-      "markdown", "markdown_inline",
+      "lua",
+      "python",
+      "vim",
+      "vimdoc",
+      "query",
+      "go",
+      "gomod",
+      "gosum",
+      "bash",
+      "c",
+      "diff",
+      "html",
+      "json",
+      "luadoc",
+      "toml",
+      "yaml",
+      "markdown",
+      "markdown_inline",
     },
   },
   dependencies = {
@@ -29,8 +43,21 @@ return {
 
     vim.api.nvim_create_autocmd("FileType", {
       pattern = {
-        "lua", "python", "vim", "query", "help",
-        "go", "bash", "c", "diff", "html", "json", "luadoc", "toml", "yaml", "markdown",
+        "lua",
+        "python",
+        "vim",
+        "query",
+        "help",
+        "go",
+        "bash",
+        "c",
+        "diff",
+        "html",
+        "json",
+        "luadoc",
+        "toml",
+        "yaml",
+        "markdown",
       },
       callback = function(args)
         -- Treesitter ベースの構文ハイライトをそのバッファで有効にする。

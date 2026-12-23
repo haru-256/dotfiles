@@ -21,6 +21,18 @@ if command -v jq >/dev/null 2>&1; then
   HAS_JQ=1
 fi
 
+FAILURES=""
+record_failure() {
+  msg=$1
+  printf '[setup-skills] ERROR: %s\n' "$msg" >&2
+  if [ -z "$FAILURES" ]; then
+    FAILURES=$msg
+  else
+    FAILURES="${FAILURES}
+${msg}"
+  fi
+}
+
 skill_ready() {
   repo=$1
   skill=$2
@@ -68,5 +80,14 @@ for repo in $repos; do
   fi
 
   printf '[setup-skills] install %s\n' "$repo"
-  npx -y skills add "$repo" "$@" -g -a claude-code -a codex -a opencode -a antigravity -y </dev/null
+  if ! npx -y skills add "$repo" "$@" -g -a claude-code -a codex -a opencode -a antigravity -y </dev/null; then
+    record_failure "npx skills add $repo"
+  fi
 done
+
+if [ -n "$FAILURES" ]; then
+  printf '\n[setup-skills] Some skill steps failed:\n' >&2
+  printf '%s\n' "$FAILURES" | sed 's/^/  - /' >&2
+  printf 'Fix the errors and re-run: mise run setup-skills\n' >&2
+  exit 1
+fi

@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-slim
+    env:
+      # bun と stylua のバージョンを config/mise/config.toml の固定値にそろえる
+      MISE_GLOBAL_CONFIG_FILE: ${{ github.workspace }}/config/mise/config.toml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+        with:
+          install: false
+      - run: mise install bun stylua
+      - name: Syntax
+        run: |
+          for f in mise-tasks/* agents/claude/statusline.sh agents/antigravity/statusline.sh tests/*.sh; do sh -n "$f"; done
+          for f in bin/git-aicommit bin/git-merged-branch-cleanup; do bash -n "$f"; done
+      - run: stylua --check config/nvim
+      - name: Tests
+        run: for t in tests/*.sh; do echo "== $t"; sh "$t"; done

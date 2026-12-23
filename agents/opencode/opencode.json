@@ -6,16 +6,16 @@
   "providers": {
     "opencode-go": {
       "models": {
-        "glm-5.3-flash": {
+        "deepseek-v4.1-flash": {
           "variants": [
-            { "id": "build", "settings": { "reasoningEffort": "high" } }
+            { "id": "max", "settings": { "reasoningEffort": "max" } }
           ]
         }
       }
     }
   },
   "agents": {
-    "build": { "model": "opencode-go/glm-5.3-flash#build" }
+    "build": { "model": "opencode-go/deepseek-v4.1-flash#max" }
   },
   "permissions": [
     // まずすべてを許可

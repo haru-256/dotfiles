@@ -84,6 +84,64 @@ url = "https://github.com/tmux-plugins/tmux-battery.git"
 [bootstrap.user]
 login_shell = "/opt/homebrew/bin/fish"
 
+[bootstrap.settings.macos.keyboard]
+press_and_hold = false
+
+[bootstrap.settings.macos.trackpad]
+tap_to_click = true
+three_finger_drag = false
+
+[bootstrap.settings.macos.dock]
+autohide = true
+magnification = true
+mru_spaces = false
+
+[bootstrap.settings.macos.finder]
+preferred_view_style = "icon"
+
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
+AppleInterfaceStyleSwitchesAutomatically = true
+AppleLanguages = ["en-JP", "ja-JP"]
+AppleLocale = "en_JP"
+KeyRepeat = 2.0
+InitialKeyRepeat = 15.0
+AppleShowAllExtensions = true
+AppleSpacesSwitchOnActivate = false
+"com.apple.trackpad.scaling" = 3.0
+"com.apple.mouse.scaling" = 1.5
+
+[bootstrap.settings.macos.defaults."com.apple.AppleMultitouchTrackpad"]
+TrackpadRightClick = true
+
+[bootstrap.settings.macos.defaults."com.apple.driver.AppleBluetoothMultitouch.trackpad"]
+TrackpadRightClick = true
+
+[bootstrap.settings.macos.defaults."com.apple.dock"]
+tilesize = 64.0
+largesize = 98.0
+minimize-to-application = false
+expose-group-apps = false
+# 右下のホットコーナーでデスクトップを表示
+wvous-br-corner = 4
+wvous-br-modifier = 0
+
+[bootstrap.settings.macos.defaults."com.apple.spaces"]
+spans-displays = false
+
+[bootstrap.settings.macos.defaults."com.apple.WindowManager"]
+EnableTiledWindowMargins = false
+GloballyEnabled = false
+HideDesktop = true
+
+[bootstrap.settings.macos.defaults."com.apple.finder"]
+ShowHardDrivesOnDesktop = false
+ShowExternalHardDrivesOnDesktop = true
+ShowRemovableMediaOnDesktop = true
+
+[bootstrap.settings.macos.defaults."com.apple.menuextra.clock"]
+ShowDayOfWeek = true
+ShowAMPM = true
+
 [dotfiles]
 # A. symlink (24)
 "~/.config/mise/config.toml" = { source = "config/mise/config.toml", mode = "symlink" }

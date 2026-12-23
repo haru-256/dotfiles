@@ -16,46 +16,106 @@ return {
         local client = vim.lsp.get_client_by_id(args.data.client_id)
 
         -- LSP が attach したバッファだけに、定義ジャンプなどのキーマップを生やす。
-        vim.keymap.set("n", "gd", vim.lsp.buf.definition, vim.tbl_extend("force", opts, {
-          desc = "Go to definition",
-        }))
-        vim.keymap.set("n", "gD", vim.lsp.buf.declaration, vim.tbl_extend("force", opts, {
-          desc = "Go to declaration",
-        }))
-        vim.keymap.set("n", "gr", vim.lsp.buf.references, vim.tbl_extend("force", opts, {
-          desc = "Show references",
-        }))
-        vim.keymap.set("n", "gi", vim.lsp.buf.implementation, vim.tbl_extend("force", opts, {
-          desc = "Go to implementation",
-        }))
-        vim.keymap.set("n", "gt", vim.lsp.buf.type_definition, vim.tbl_extend("force", opts, {
-          desc = "Go to type definition",
-        }))
-        vim.keymap.set("n", "K", vim.lsp.buf.hover, vim.tbl_extend("force", opts, {
-          desc = "Hover documentation",
-        }))
-        vim.keymap.set("n", "<leader>lr", vim.lsp.buf.rename, vim.tbl_extend("force", opts, {
-          desc = "Rename symbol",
-        }))
-        vim.keymap.set("n", "<leader>cr", vim.lsp.buf.rename, vim.tbl_extend("force", opts, {
-          desc = "Rename symbol",
-        }))
-        vim.keymap.set({ "n", "v" }, "<leader>la", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, {
-          desc = "Code action",
-        }))
-        vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, {
-          desc = "Code action",
-        }))
-        vim.keymap.set("n", "<leader>ls", function()
-          require("fzf-lua").lsp_document_symbols()
-        end, vim.tbl_extend("force", opts, {
-          desc = "Document symbols",
-        }))
-        vim.keymap.set("n", "<leader>cs", function()
-          require("fzf-lua").lsp_document_symbols()
-        end, vim.tbl_extend("force", opts, {
-          desc = "Document symbols",
-        }))
+        vim.keymap.set(
+          "n",
+          "gd",
+          vim.lsp.buf.definition,
+          vim.tbl_extend("force", opts, {
+            desc = "Go to definition",
+          })
+        )
+        vim.keymap.set(
+          "n",
+          "gD",
+          vim.lsp.buf.declaration,
+          vim.tbl_extend("force", opts, {
+            desc = "Go to declaration",
+          })
+        )
+        vim.keymap.set(
+          "n",
+          "gr",
+          vim.lsp.buf.references,
+          vim.tbl_extend("force", opts, {
+            desc = "Show references",
+          })
+        )
+        vim.keymap.set(
+          "n",
+          "gi",
+          vim.lsp.buf.implementation,
+          vim.tbl_extend("force", opts, {
+            desc = "Go to implementation",
+          })
+        )
+        vim.keymap.set(
+          "n",
+          "gt",
+          vim.lsp.buf.type_definition,
+          vim.tbl_extend("force", opts, {
+            desc = "Go to type definition",
+          })
+        )
+        vim.keymap.set(
+          "n",
+          "K",
+          vim.lsp.buf.hover,
+          vim.tbl_extend("force", opts, {
+            desc = "Hover documentation",
+          })
+        )
+        vim.keymap.set(
+          "n",
+          "<leader>lr",
+          vim.lsp.buf.rename,
+          vim.tbl_extend("force", opts, {
+            desc = "Rename symbol",
+          })
+        )
+        vim.keymap.set(
+          "n",
+          "<leader>cr",
+          vim.lsp.buf.rename,
+          vim.tbl_extend("force", opts, {
+            desc = "Rename symbol",
+          })
+        )
+        vim.keymap.set(
+          { "n", "v" },
+          "<leader>la",
+          vim.lsp.buf.code_action,
+          vim.tbl_extend("force", opts, {
+            desc = "Code action",
+          })
+        )
+        vim.keymap.set(
+          { "n", "v" },
+          "<leader>ca",
+          vim.lsp.buf.code_action,
+          vim.tbl_extend("force", opts, {
+            desc = "Code action",
+          })
+        )
+        vim.keymap.set(
+          "n",
+          "<leader>ls",
+          function()
+            require("fzf-lua").lsp_document_symbols()
+          end,
+          vim.tbl_extend("force", opts, {
+            desc = "Document symbols",
+          })
+        )
+        vim.keymap.set(
+          "n",
+          "<leader>cs",
+          function()
+            require("fzf-lua").lsp_document_symbols()
+          end,
+          vim.tbl_extend("force", opts, {
+            desc = "Document symbols",
+          })
+        )
 
         if client and client:supports_method("textDocument/documentHighlight", args.buf) then
           local group = vim.api.nvim_create_augroup("lsp-document-highlight", { clear = false })
@@ -79,11 +139,16 @@ return {
         end
 
         if client and client:supports_method("textDocument/inlayHint", args.buf) then
-          vim.keymap.set("n", "<leader>lh", function()
-            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = args.buf }), { bufnr = args.buf })
-          end, vim.tbl_extend("force", opts, {
-            desc = "Toggle inlay hints",
-          }))
+          vim.keymap.set(
+            "n",
+            "<leader>lh",
+            function()
+              vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = args.buf }), { bufnr = args.buf })
+            end,
+            vim.tbl_extend("force", opts, {
+              desc = "Toggle inlay hints",
+            })
+          )
         end
       end,
     })
@@ -95,7 +160,10 @@ return {
         client.server_capabilities.documentFormattingProvider = false
         if client.workspace_folders then
           local path = client.workspace_folders[1].name
-          if path ~= vim.fn.stdpath("config") and (vim.uv.fs_stat(path .. "/.luarc.json") or vim.uv.fs_stat(path .. "/.luarc.jsonc")) then
+          if
+            path ~= vim.fn.stdpath("config")
+            and (vim.uv.fs_stat(path .. "/.luarc.json") or vim.uv.fs_stat(path .. "/.luarc.jsonc"))
+          then
             return
           end
         end

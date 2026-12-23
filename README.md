@@ -28,8 +28,9 @@ Apple Silicon macOS・Fish シェル・4 AI エージェント（Claude Code / C
 │   ├── antigravity/      # settings.json, mcp_config.json, pstack-models.md, statusline.sh
 │   └── opencode/         # opencode.json, cli.json, pstack-models.md
 ├── bin/                  # git-aicommit, git-merged-branch-cleanup（Bash）、setup-rex（Python 3）
-├── mise-tasks/           # bootstrap, setup-tools, setup-herdr, setup-plugins, setup-skills
-└── tests/                # statusline、Git のブランチ削除、OpenCode 設定のテスト
+├── mise-tasks/           # bootstrap, setup-tools, setup-plugins, setup-skills
+├── tests/                # statusline、Git のブランチ削除、OpenCode 設定、setup-plugins / setup-skills のテスト
+└── .github/workflows/    # ci.yml（構文チェック・stylua・tests を ubuntu-slim で実行）
 ```
 
 端末固有の差分は `.gitignore` 済みの `mise.local.toml`、仕事用差分は `mise.work.toml`（`-E work`）で重ねる前提とする。
@@ -190,6 +191,18 @@ npx -y skills update
    mise bootstrap status --missing
    mise dot status --missing
    ```
+
+## macOS の設定
+
+`mise.toml` の `[bootstrap.settings.macos]` でキーボード、トラックパッド、マウス、Dock、操作スペース、ウィンドウ、Finder、外観、言語・地域、時計を管理する。初回の `mise bootstrap --skip tools,task` でも適用される。優先言語は英語、日本語の順で、地域は日本に設定する。
+
+```sh
+mise bootstrap macos defaults status
+mise bootstrap macos defaults apply --dry-run
+mise bootstrap macos defaults apply
+```
+
+Raycast で `⌘Space` を使うため、後段の `mise-tasks/bootstrap` で Spotlight 検索のショートカット（ID 64）を無効にする。上記のコマンドでは変更しない。設定が反映されない場合はログアウトして再ログインする。
 
 ## Bootstrap 後の macOS 手作業チェックリスト
 
