@@ -63,6 +63,8 @@ Apple Silicon 搭載の Mac を想定する。最初の `mise bootstrap --skip t
 
 4. パッケージを導入し、リポジトリと設定ファイルを配置する。途中で `sudo` と `chsh` のパスワード入力がある。
 
+   `mas` で MarginNote 5 をインストールするため、`mise bootstrap` の実行前に、MarginNote 5 を取得した Apple Account で Mac App Store にサインインする。
+
    `--force-dotfiles` を指定すると、配置先で競合する既存ファイルを上書きする。残したい設定は実行前に退避する。
 
    ```sh

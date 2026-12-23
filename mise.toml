@@ -7,7 +7,7 @@ homebrew_metadata = false
 "rakalex/mac-brightnessctl" = "https://github.com/rakalex/homebrew-mac-brightnessctl.git"
 
 [bootstrap.packages]
-# Brew Formulae (28)
+# Brew Formulae (29)
 "brew:bat" = "latest"
 "brew:ca-certificates" = "latest"
 "brew:coreutils" = "latest"
@@ -23,6 +23,7 @@ homebrew_metadata = false
 "brew:glow" = "latest"
 "brew:graphviz" = "latest"
 "brew:htop" = "latest"
+"brew:mas" = "latest"
 "brew:openjdk" = "latest"
 "brew:openssl@3" = "latest"
 "brew:poppler" = "latest"
@@ -71,6 +72,9 @@ homebrew_metadata = false
 "brew-cask:zed" = "latest"
 "brew-cask:zoom" = "latest"
 
+# Mac App Store (1)
+"mas:1531657269" = "latest" # MarginNote 5
+
 [bootstrap.repos."~/.config/tmux/plugins/catppuccin/tmux"]
 url = "https://github.com/catppuccin/tmux.git"
 ref = "v2.1.3"
@@ -98,6 +102,22 @@ three_finger_drag = false
 autohide = true
 magnification = true
 mru_spaces = false
+apps = [
+  "/System/Applications/Apps.app",
+  "/Applications/Google Chrome.app",
+  "/Applications/MarginNote 5.app",
+  "/System/Applications/Books.app",
+  "/Applications/Slack.app",
+  "/Applications/Rex.app",
+  "/Applications/Spotify.app",
+  "/Applications/ChatGPT.app",
+  "/Applications/Notion.app",
+  "/Applications/T3 Code (Beta).app",
+  "/Applications/Zed.app",
+  "/System/Applications/App Store.app",
+  "/System/Applications/System Settings.app",
+  "/System/Applications/iPhone Mirroring.app",
+]
 
 [bootstrap.settings.macos.finder]
 preferred_view_style = "icon"
