@@ -75,3 +75,6 @@ if status is-interactive
     end
     alias oc="OPENCODE_ENABLE_EXA=1 opencode"
 end
+
+# Added by Devin
+fish_add_path /Users/haru256/.codeium/windsurf/bin
