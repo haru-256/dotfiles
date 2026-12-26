@@ -31,9 +31,9 @@ Apple Silicon 搭載の Mac に、Fish と開発ツール、AI エージェン�
 │   ├── antigravity/      # settings.json, mcp_config.json, pstack-models.md, statusline.sh
 │   └── opencode/         # opencode.json, cli.json, pstack-models.md
 ├── bin/                  # git-aicommit, git-merged-branch-cleanup（Bash）、setup-rex（Python 3）
-├── mise-tasks/           # bootstrap, setup-tools, setup-plugins, setup-skills, setup-nexus
+├── mise-tasks/           # bootstrap, setup-tools, setup-plugins, update-plugins, setup-skills, setup-nexus
 ├── docs/design.md        # 設計判断とその背景
-├── tests/                # statusline、Git のブランチ削除、OpenCode 設定、setup-plugins / setup-skills / setup-nexus のテスト
+├── tests/                # statusline、Git のブランチ削除、OpenCode 設定、setup-plugins / update-plugins / setup-skills / setup-nexus のテスト
 └── .github/workflows/    # ci.yml（構文チェック・stylua・tests を ubuntu-slim で実行）
 ```
 
@@ -133,8 +133,12 @@ Apple Silicon 搭載の Mac を想定する。最初の `mise bootstrap --skip t
 | --- | --- |
 | mise 本体 | `~/.local/bin/mise self-update` |
 | Homebrew の Formulae と Casks | `mise bootstrap packages upgrade` |
+| mise 管理のツール | `mise up --bump --minimum-release-age=0` |
+| インストール済みの外部スキル | `npx -y skills update -g -y` |
+| bat のテーマキャッシュ | `mise run setup-tools` |
 | Fireworks Nexus CLI | `nexus update` |
-| インストール済みの外部スキル | `npx -y skills update` |
+| AI エージェントのプラグイン | `mise run update-plugins` |
+| `[bootstrap.repos]` の Git リポジトリ | `mise bootstrap repos update -y` |
 
 mise 管理のツールは、まず更新候補を確認する。
 
@@ -142,11 +146,21 @@ mise 管理のツールは、まず更新候補を確認する。
 mise upgrade --bump --dry-run
 ```
 
-候補を確認してから更新し、[ツール設定](config/mise/config.toml) の差分を確認する。Cloud SDK 用の Python は `3.12`（`bump = false`）のまま維持する。
+候補を確認してから更新し、[ツール設定](config/mise/config.toml) の差分を確認する。開発用の Python は `latest` で更新し、gcloud 用は `3.12.16` に固定する。
 
 ```sh
 mise upgrade --bump
 git diff -- config/mise/config.toml
+```
+
+`make update` は mise 本体、Homebrew のパッケージ、mise 管理のツール、外部スキル、bat のテーマキャッシュ、Fireworks Nexus CLI、AI エージェントのプラグイン、`[bootstrap.repos]` の Git リポジトリをこの順に更新する。
+
+### 不要なツールとキャッシュを削除する
+
+`make clean` は、設定から参照されていない mise のツールバージョン、mise で管理している Homebrew の Formulae と Casks、30 日以上使っていない mise のキャッシュを削除する。Homebrew CLI を使わず、mise のパッケージ管理経由で実行する。Cask は mise が導入し、変更がないと判定できたものだけを削除する。
+
+```sh
+make clean
 ```
 
 ### dotfile を追加・変更する
@@ -182,6 +196,7 @@ mise dot apply ~/.t3/userdata/{settings,client-settings,desktop-settings,keybind
 | Claude Code・Codex・Antigravity のプラグイン | [`agents/plugins.tsv`](agents/plugins.tsv) | `mise run setup-plugins` |
 | OpenCode のプラグイン | [`agents/opencode/opencode.json`](agents/opencode/opencode.json) | `mise dot apply` |
 | 外部スキルの追加 | [`agents/skills.tsv`](agents/skills.tsv) | `mise run setup-skills` |
+| プラグインの更新 | [`agents/plugins.tsv`](agents/plugins.tsv) | `mise run update-plugins` |
 
 `~/.codex/AGENTS.md` は `mise dot apply` で再生成されるため、直接編集した内容は上書きされる。
 

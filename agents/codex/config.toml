@@ -1,19 +1,14 @@
 model = "gpt-6.3-astra"
+model_context_window = 872000
 model_reasoning_effort = "medium"
-personality = "pragmatic"
-approvals_reviewer = "user"
-web_search = "live"
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
-service_tier = "default"
 
 [notice]
 hide_full_access_warning = true
 hide_rate_limit_model_nudge = true
 
 [features]
-hooks = true
-js_repl = false
 memories = true
 
 # Astra は wait_agent を 10s で繰り返し、タイムアウト毎に親コンテキストを再ロードする。
@@ -22,9 +17,6 @@ memories = true
 enabled = true
 min_wait_timeout_ms = 120000
 default_wait_timeout_ms = 120000
-
-[features.context_management]
-experimental_mode = true
 
 [tui]
 status_line = ["current-dir", "git-branch", "model-with-reasoning", "used-tokens", "context-remaining", "five-hour-limit", "weekly-limit"]
@@ -51,7 +43,6 @@ enabled-reasoning-efforts = ["low", "medium", "high", "xhigh", "ultra", "max"]
 usePointerCursors = false
 appearanceDiffMarkerStyle = "color"
 avatar-overlay-pet-visible = false
-migratedFollowUpQueueToSteer = false
 pagesFullWidth = false
 
 [desktop.appearanceLightChromeTheme]
@@ -89,10 +80,6 @@ skill = "#cba6f7"
 
 [desktop.open-in-target-preferences]
 global = "zed"
-
-[memories]
-generate_memories = true
-use_memories = true
 
 [analytics]
 enabled = false

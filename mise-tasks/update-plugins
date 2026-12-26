@@ -1,0 +1,129 @@
+#!/bin/sh
+#MISE description="Update AI agent plugins declared in agents/plugins.tsv"
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+MANIFEST="$ROOT/agents/plugins.tsv"
+
+[ -r "$MANIFEST" ] || {
+  printf '%s\n' "update-plugins: manifest not found: $MANIFEST" >&2
+  exit 1
+}
+
+TAB=$(printf '\t')
+FAILURES=""
+
+record_failure() {
+  msg=$1
+  printf '[update-plugins] ERROR: %s\n' "$msg" >&2
+  if [ -z "$FAILURES" ]; then
+    FAILURES=$msg
+  else
+    FAILURES="${FAILURES}
+${msg}"
+  fi
+}
+
+manifest_has() {
+  harness=$1
+  awk -F '\t' -v h="$harness" '
+    /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+    NF >= 5 && $1 == h { found=1 }
+    END { exit(found ? 0 : 1) }
+  ' "$MANIFEST"
+}
+
+HAS_CLAUDE=0
+HAS_CODEX=0
+HAS_AGY=0
+
+if manifest_has claude; then
+  if command -v claude >/dev/null 2>&1; then
+    HAS_CLAUDE=1
+    printf '[update-plugins] update claude marketplaces\n'
+    claude plugin marketplace update </dev/null || record_failure "claude plugin marketplace update"
+  else
+    record_failure "claude CLI not found"
+  fi
+fi
+
+if manifest_has codex; then
+  if command -v codex >/dev/null 2>&1; then
+    HAS_CODEX=1
+    printf '[update-plugins] update codex marketplaces\n'
+    codex plugin marketplace upgrade </dev/null || record_failure "codex plugin marketplace upgrade"
+  else
+    record_failure "codex CLI not found"
+  fi
+fi
+
+if manifest_has agy; then
+  if command -v agy >/dev/null 2>&1; then
+    HAS_AGY=1
+  else
+    record_failure "agy CLI not found"
+  fi
+fi
+
+while IFS="$TAB" read -r harness installer plugin marketplace source _extra <&3; do
+  case $harness in
+    ''|'#'*) continue ;;
+  esac
+  [ "$installer" = "cli" ] || continue
+
+  case $harness in
+    claude)
+      [ "$HAS_CLAUDE" -eq 1 ] || continue
+      id="${plugin}@${marketplace}"
+      printf '[update-plugins] update claude %s\n' "$id"
+      claude plugin update "$id" -s user -y </dev/null || record_failure "claude plugin update $id"
+      ;;
+    codex)
+      [ "$HAS_CODEX" -eq 1 ] || continue
+      id="${plugin}@${marketplace}"
+      printf '[update-plugins] update codex %s\n' "$id"
+      codex plugin add "$id" </dev/null || record_failure "codex plugin add $id"
+      ;;
+    agy)
+      [ "$HAS_AGY" -eq 1 ] || continue
+      if [ "$source" = "-" ]; then
+        record_failure "agy plugin $plugin has no update source"
+        continue
+      fi
+      printf '[update-plugins] update agy %s\n' "$plugin"
+      agy plugin install "$source" </dev/null || record_failure "agy plugin install $source"
+      ;;
+    *)
+      record_failure "unknown harness '$harness' in $MANIFEST"
+      ;;
+  esac
+done 3<"$MANIFEST"
+
+openpstack_harnesses=$(awk -F '\t' '
+  /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+  NF >= 5 && $2 == "open-pstack" {
+    if (!seen[$1]++) out = (out ? out "," $1 : $1)
+  }
+  END { print out }
+' "$MANIFEST")
+
+if [ -n "$openpstack_harnesses" ]; then
+  if command -v open-pstack >/dev/null 2>&1; then
+    printf '[update-plugins] update pstack (%s)\n' "$openpstack_harnesses"
+    open-pstack --only "$openpstack_harnesses" --yes </dev/null || record_failure "open-pstack --only $openpstack_harnesses --yes"
+  else
+    record_failure "open-pstack not found in PATH"
+  fi
+fi
+
+if command -v opencode >/dev/null 2>&1; then
+  printf '[update-plugins] update opencode plugins\n'
+  opencode plugin update </dev/null || record_failure "opencode plugin update"
+fi
+
+if [ -n "$FAILURES" ]; then
+  printf '\n[update-plugins] Some plugin updates failed:\n' >&2
+  printf '%s\n' "$FAILURES" | sed 's/^/  - /' >&2
+  printf 'Fix the errors and re-run: mise run update-plugins\n' >&2
+  exit 1
+fi
